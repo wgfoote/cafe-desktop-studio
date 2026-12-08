@@ -1,0 +1,1436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cafe Economy Lab: wages, jobs, debt, prices, policy and trade</title>
+<style>
+  :root{--bg:#f7f6f2;--card:#fff;--ink:#1f2933;--mut:#6b7280;--line:#e5e7eb;
+        --w:#2563eb;--l:#059669;--d:#dc2626;--acc:#92400e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:18px 20px 6px;max-width:1280px;margin:0 auto}
+  h1{margin:0;font-size:22px}
+  header p{margin:4px 0 0;color:var(--mut)}
+  main{max-width:1280px;margin:0 auto;padding:10px 20px 40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  details.card{margin:10px 0}
+  summary{cursor:pointer;font-weight:600}
+  details p,details li{color:#374151}
+  .pickers{display:flex;flex-wrap:wrap;gap:10px 14px;margin:12px 0;align-items:flex-end}
+  .pickers label{display:flex;flex-direction:column;font-size:12px;color:var(--mut,#6b7280);gap:3px}
+  .pickers select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:210px;color:#111827}
+  .pickers select.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .scen{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .scen button{border:1px solid var(--line);background:#fff;border-radius:999px;
+       padding:7px 14px;font:inherit;cursor:pointer}
+  .scen button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  #story{margin-bottom:12px;border-left:4px solid var(--acc)}
+  #story b{display:block;margin-bottom:2px}
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .ctl h3{margin:14px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+  .ctl h3:first-child{margin-top:0}
+  .row{margin:8px 0 12px}
+  .row label{display:flex;justify-content:space-between;font-weight:600;font-size:14px}
+  .row output{font-variant-numeric:tabular-nums;color:var(--acc)}
+  .row input[type=range]{width:100%}
+  .row small{display:block;color:var(--mut);line-height:1.35}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btns button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .stat span{display:block;font-size:12px;color:var(--mut)}
+  .stat b{font-size:18px}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:1100px){.charts{grid-template-columns:1fr}}
+  .chart h4{margin:0 0 4px;font-size:14px}
+  .chart h4 i{font-style:normal;font-weight:400;color:var(--mut)}
+  canvas{width:100%;height:210px;display:block}
+  .legend{font-size:12px;color:var(--mut);margin-top:6px}
+  code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:13px}
+  details.grp{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+  details.grp>summary{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+  .key{display:inline-block;width:16px;height:4px;margin:0 4px 1px 8px;vertical-align:middle;border-radius:2px}
+  .ledger{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+  .ledger td,.ledger th{border:1px solid var(--line);padding:5px 8px;text-align:left}
+  .ledger td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .ledger td.up{color:#059669;font-weight:600}.ledger td.dn{color:#dc2626;font-weight:600}
+  #ledmsg{min-height:3em;border-left:4px solid var(--acc);padding:4px 10px;margin:8px 0;background:#fffaf3}
+  footer{color:var(--mut);font-size:13px;margin-top:16px}
+  header.head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .pbtn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+  .notes h3{margin:0 0 4px;font-size:16px}
+  .notes p{margin:0 0 8px;color:var(--mut);font-size:13px}
+  .notes textarea,.notes input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;background:#fff;color:var(--ink)}
+  .notes textarea{min-height:110px;resize:vertical;line-height:1.45}
+  .notes textarea.sq{min-height:64px}
+  .notes label.lab{display:block;font-weight:600;font-size:13px;margin:10px 0 3px;color:var(--ink)}
+  .notes .nrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .notes .nrow label{font-size:13px;color:var(--mut)}
+  .notes .nrow input[type=text]{width:230px}
+  .notes .nsave{font-size:12px;color:var(--mut);margin-left:auto}
+  .notes select,.notes input[type=number]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;background:#fff;color:var(--ink)}
+  .lgrow{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0;background:#fff}
+  .lgrow summary{cursor:pointer;font-size:14px}
+  .lghead{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 12px;margin:8px 0}
+  .lghead label{font-size:12px;color:var(--mut);display:block}
+  .lghead input,.lghead select{margin-top:2px}
+  .lgrow textarea{min-height:60px;font-weight:400}
+  .lgrow .chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink)}
+  .lgrow .chk input{width:auto;margin:0}
+  .lgbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  .syn .checks{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:8px 0}
+  .syn .checks label{display:flex;align-items:center;gap:5px;cursor:pointer}
+  .syn .checks input:disabled+i,.syn .checks input:disabled~span{opacity:.45}
+  .sdot{display:inline-block;width:10px;height:10px;border-radius:50%}
+  .synctl{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+  .synctl label{font-size:13px;color:var(--mut)}
+  .synctl select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:#fff;color:var(--ink)}
+  #synWrap{overflow-x:auto;margin-top:6px}
+  #c_syn{display:block}
+  .lgb{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer;color:var(--ink)}
+
+  /* printable report: hidden on screen, the only thing shown when printing */
+  #report{display:none;color:#111;font:10.5pt/1.4 Georgia,"Times New Roman",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #report h1{font-size:20pt;margin:0 0 2pt}
+  #report h2{font-size:13pt;margin:14pt 0 5pt;padding-bottom:2pt;border-bottom:1.5pt solid #92400e;break-after:avoid}
+  #report h3{font-size:11pt;margin:8pt 0 2pt;break-after:avoid}
+  #report p{margin:3pt 0}
+  #report .meta{color:#444;font-size:9.5pt;margin-bottom:6pt}
+  #report table{border-collapse:collapse;width:100%;font-size:9pt;margin:4pt 0}
+  #report th,#report td{border:0.5pt solid #bbb;padding:2.5pt 5pt;text-align:left;vertical-align:top}
+  #report th{background:#f1ede6}
+  #report tr{break-inside:avoid}
+  #report .chg td{font-weight:700;background:#fff7e8}
+  #report .notebox{border:0.5pt solid #999;padding:6pt 8pt;white-space:pre-wrap;font-size:10pt;background:#fafafa}
+  #report .figs{display:grid;grid-template-columns:1fr 1fr;gap:6pt 10pt;margin-top:4pt}
+  #report .fig{break-inside:avoid}
+  #report .fig b{display:block;font-size:9pt;margin-bottom:1pt}
+  #report .fig img{width:100%;height:auto;display:block;border:0.5pt solid #ddd}
+  #report .sc{break-inside:avoid;margin:5pt 0 8pt;padding-left:6pt;border-left:2.5pt solid #92400e}
+  #report .sc p{font-size:9.5pt}
+  #report ul.eq{margin:2pt 0 4pt 4pt;padding:0;list-style:none;font:9.5pt/1.6 "Cambria Math","Segoe UI Symbol",Consolas,monospace}
+  #report .key{display:inline-block;width:14pt;height:3pt;margin-right:4pt;vertical-align:middle}
+  #report .small{font-size:8.5pt;color:#555}
+  #report .eqp{font-size:9.5pt}
+  @media print{
+    html,body{background:#fff}
+    body > :not(#report){display:none !important}
+    #report{display:block !important}
+  }
+  @page{margin:14mm 13mm}
+</style>
+</head>
+<body>
+<header class="head">
+  <div>
+    <h1>Cafe Economy Lab</h1>
+    <p>Wages, jobs and debt in a town of cafes. Pick a scenario, then move the sliders and watch what changes.</p>
+  </div>
+  <button class="pbtn" id="printTop" title="Print the full report, or save it as a PDF">Print report</button>
+</header>
+
+<main>
+<details class="card" open>
+  <summary>Start here: what am I looking at?</summary>
+  <p>Imagine a town of cafes. The owners reinvest what profit is left after paying baristas and the bank, and
+  each new cafe hires more baristas. Three numbers describe the town's economy at any moment:</p>
+  <ul>
+    <li><b style="color:var(--w)">Wage share</b>: out of every dollar the town's cafes take in, how many cents go to baristas as pay.</li>
+    <li><b style="color:var(--l)">Employment rate</b>: out of everyone who wants a job, how many have one.</li>
+    <li><b style="color:var(--d)">Private debt / GDP</b>: what the cafes owe the bank, measured in years of the town's total sales. A value of 1.0 means one full year of sales.</li>
+  </ul>
+  <p><b>Stocks and flows.</b> A <i>stock</i> is an amount you could count at one moment, like the balance in an account. A <i>flow</i> is an amount per year, like pay, a deficit or a year's inflation. The three numbers above are stocks. Switching on prices, government and trade (scenarios 6 to 24) adds more stocks to the town's balance sheet:</p>
+  <ul>
+    <li><b>Expected inflation</b>: what people expect prices to do over the next year. It is a stock of belief, and it catches up with actual inflation with a lag.</li>
+    <li><b>Bank reserves</b>: money the government has created by spending, held by banks as a checking account at the central bank.</li>
+    <li><b>Securities</b>: the same kind of money, held instead as Treasury securities, a savings account that pays a little more. Reserves plus securities is the government money the banks hold.</li>
+    <li><b>Net foreign debt</b>: what the town owes the rest of the world after years of importing more than it exports. A negative number means the world owes the town.</li>
+    <li><b>Currency value</b>: what the world will pay for the town's money, with 1.0 as today. It rises when the world wants more of the town's money than the town's borrowing supplies (a reserve currency), and falls when the town must borrow more than the world wants to lend. A strong currency makes imports cheap and exports dear.</li>
+  </ul>
+  <p>Each stock grows or shrinks through a flow: inflation changes prices, the <i>deficit</i> adds to reserves and securities, and the <i>trade balance</i> (exports minus imports) adds to or subtracts from net foreign debt and moves the currency. Tariff revenue is a flow into the government.</p>
+  <p><b>Try this:</b> (1) Press <i>Calm cycles</i> and watch wage share and employment chase each other.
+  (2) Press <i>Financial crisis</i> and find the moment the debt line peaks <i>after</i> sales have already started shrinking.
+  (3) In any scenario, raise the interest rate slider and ask: <i>I wonder what happens to the owners' profit, and then to hiring?</i>
+  (4) Press <i>Tariff shock</i>, and ask: <i>I wonder whether prices keep rising or jump once, and who ends up paying?</i>
+  (5) Press <i>Reserve currency deficit</i>, then <i>Non-reserve currency deficit</i>, and ask: <i>I wonder why the same trade deficit leaves one town with a strong currency and the other with a weak one?</i></p>
+  <p><b>The three switches.</b> The sliders for <i>Prices</i>, <i>Government</i> and <i>Trade</i> sit in three folded groups at the bottom of the control panel. With all three off, the town is exactly the original three-number model. Open <i>The plumber story</i> under the charts to see how a payment and a tax move money.</p>
+  <p><b>Tip:</b> press <i>Pin this run</i> to keep a gray copy of the current lines, change a slider, and compare before and after.</p>
+</details>
+
+<div class="pickers" id="pickers"></div>
+<div class="card" id="story"></div>
+<div class="card notes" id="scnotes" style="margin-top:10px">
+  <h3 id="sc_title">Your notes on this scenario</h3>
+  <label class="lab" for="sc_pred">Before you look: what do you predict will happen, and why?</label>
+  <textarea class="sq" id="sc_pred" spellcheck="true" placeholder="Write your prediction before you study the charts."></textarea>
+  <label class="lab" for="sc_obs">After: what did you see, and what surprised you?</label>
+  <textarea class="sq" id="sc_obs" spellcheck="true" placeholder="Compare with your prediction. Which line behaved differently from what you expected, and why?"></textarea>
+  <p style="margin:6px 0 0;font-size:12px;color:var(--mut)">Each scenario keeps its own notes. All of them are printed in the report.</p>
+</div>
+
+<div class="grid">
+  <section class="card ctl" id="controls"></section>
+  <section>
+    <div class="stats" id="stats"></div>
+    <div class="charts" style="margin-bottom:12px">
+      <div class="card chart"><h4>Real GDP growth <i>(a year's growth in real output; dotted: nominal, when prices are on)</i></h4><canvas id="c_gr"></canvas></div>
+      <div class="card chart"><h4>Real GDP <i>(index, start = 100)</i></h4><canvas id="c_gy"></canvas></div>
+    </div>
+    <div class="charts">
+      <div class="card chart"><h4>Wage share <i>(pay as a share of sales)</i></h4><canvas id="c_w"></canvas></div>
+      <div class="card chart"><h4>Employment rate <i>(share of people with jobs)</i></h4><canvas id="c_l"></canvas></div>
+      <div class="card chart"><h4>Private debt / GDP <i>(years of sales owed)</i></h4><canvas id="c_d"></canvas></div>
+      <div class="card chart"><h4>Wages vs. jobs <i>(the cycle; dot = start)</i></h4><canvas id="c_p"></canvas>
+        <div class="legend">Horizontal: wage share. Vertical: employment rate.</div></div>
+    </div>
+    <div class="charts" id="policyCharts" style="margin-top:12px">
+      <div class="card chart"><h4>Inflation <i>(solid: actual; dotted: what people expect)</i></h4><canvas id="c_i"></canvas></div>
+      <div class="card chart"><h4>Price level <i>(index, start = 100; log scale)</i></h4><canvas id="c_pl"></canvas></div>
+      <div class="card chart"><h4>Government <i>(share of sales)</i></h4><canvas id="c_g"></canvas>
+        <div class="legend"><span class="key" style="background:#7c3aed"></span>spending <span class="key" style="background:#0891b2"></span>taxes <span class="key" style="background:#111827"></span>deficit (spending + interest - taxes)</div></div>
+      <div class="card chart"><h4>Government money held by banks <i>(share of a year's sales)</i></h4><canvas id="c_n"></canvas>
+        <div class="legend"><span class="key" style="background:#d97706"></span>reserves (checking at the Fed) <span class="key" style="background:#2563eb"></span>securities (savings) <span class="key" style="background:#111827"></span>total</div></div>
+    </div>
+    <div class="charts" id="tradeCharts" style="margin-top:12px">
+      <div class="card chart"><h4>Trade <i>(share of sales)</i></h4><canvas id="c_x"></canvas>
+        <div class="legend"><span class="key" style="background:#0891b2"></span>exports <span class="key" style="background:#d97706"></span>imports (paid to foreign sellers) <span class="key" style="background:#111827"></span>trade balance</div></div>
+      <div class="card chart"><h4>Net foreign debt <i>(share of a year's sales; negative = the world owes the town)</i></h4><canvas id="c_f"></canvas></div>
+      <div class="card chart"><h4>Currency value <i>(1 = today; above 1 = stronger)</i></h4><canvas id="c_e"></canvas></div>
+      <div class="card chart"><h4>Tariff in force <i>(share of import price)</i></h4><canvas id="c_t"></canvas></div>
+    </div>
+    <h3 style="margin:16px 0 4px">Haves and have-nots</h3>
+    <div class="small" style="margin-bottom:6px">Wage earners live on pay; owners live on dividends and interest. Owners' saving is fixed by the town's accounts, so their spending is what remains. Wealth is financial wealth only, and wage earners' savings earn nothing.</div>
+    <div class="charts" id="classCharts">
+      <div class="card chart"><h4>Who earns <i>(after taxes, share of sales)</i></h4><canvas id="c_yc"></canvas>
+        <div class="legend"><span class="key" style="background:#2563eb"></span>wage earners <span class="key" style="background:#b45309"></span>owners (dividends and interest)</div></div>
+      <div class="card chart"><h4>Who spends <i>(share of sales)</i></h4><canvas id="c_cc"></canvas>
+        <div class="legend"><span class="key" style="background:#2563eb"></span>wage earners <span class="key" style="background:#b45309"></span>owners</div></div>
+      <div class="card chart"><h4>Who owns <i>(financial wealth, years of sales)</i></h4><canvas id="c_wc"></canvas>
+        <div class="legend"><span class="key" style="background:#2563eb"></span>wage earners <span class="key" style="background:#b45309"></span>owners</div></div>
+      <div class="card chart"><h4>The owners' share <i>(of income, of spending, of wealth)</i></h4><canvas id="c_sc"></canvas>
+        <div class="legend"><span class="key" style="background:#b45309"></span>income <span class="key" style="background:#7c3aed"></span>spending <span class="key" style="background:#111827"></span>wealth</div></div>
+    </div>
+    <details class="card" id="loopCard" style="margin-top:12px">
+      <summary><b>Detail: the loops</b> (drag the boxes, press a loop to light it up)</summary>
+      <p class="small" style="margin:6px 0">Imagine the town's whole circuit on one page. I wonder: which pushes feed themselves, and which push back? A <b>+</b> on an arrow means the next box moves the same way; a <b>&minus;</b> means it moves the opposite way. Count the minus signs around a loop: an odd count is <span style="color:#1f5f99"><b>balancing</b></span>, an even count is <span style="color:#b3402a"><b>reinforcing</b></span>. Each box shows its value in the first year and the last year of the current run. The gray dashed boxes are the household ledger: the lab records them but they do not feed back.</p>
+      <div class="btns" id="loopBtns"></div>
+      <div id="loopMsg" class="small" style="margin:6px 0;min-height:3.2em"></div>
+      <svg id="loopSvg" viewBox="0 0 1100 640" style="width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;background:#fff;border:1px solid var(--line);border-radius:10px"></svg>
+    </details>
+    <details class="card syn" id="synCard" open style="margin-top:12px">
+      <summary><b>Synoptic matrix</b>: every series against every other, on one page</summary>
+      <p class="small" style="margin:6px 0">Tick the series to compare. <b>Diagonal:</b> each series over the years. <b>Upper triangle:</b> the loop of one series against another (the label "λ vs ω" means λ up the side, ω across), with the raw Pearson correlation <i>r</i>; blue tint is a positive correlation, red a negative one. <b>Lower triangle:</b> the two series overlaid over the years, each rescaled to 0 to 1 so that peaks and troughs line up. <b>Gray grid:</b> every cell is divided into nine equal rectangles, so you can read off where a loop or a peak sits. <b>Dashed lines:</b> the pinned run. To see what a slider does, press <i>Pin this run</i>, move the slider, and read across the matrix.</p>
+      <div class="synctl"><div class="checks" id="synVars"></div>
+        <label>Correlations use <select id="synFrom"><option value="0">the whole run</option><option value="20">years 20 to the end</option></select></label></div>
+      <div id="synWrap"><canvas id="c_syn"></canvas></div>
+    </details>
+    <details class="card" style="margin-top:12px">
+      <summary>The plumber story: how a payment and a tax move money</summary>
+      <p>Imagine the government hires a plumber to fix a leak in the Capitol basement. I wonder: where does the money come from, and where does it go when the plumber pays income tax? Press the buttons in order and watch the four accounts. Numbers are simplified: the Fed's own books are left out.</p>
+      <div class="btns">
+        <button id="led1">1. Treasury auctions $1,000 of bonds</button>
+        <button id="led2">2. Treasury pays the plumber $1,000</button>
+        <button id="led3">3. Plumber pays $300 income tax</button>
+        <button id="ledr">Start over</button>
+      </div>
+      <label style="display:block;margin-top:8px;font-size:13px"><input type="checkbox" id="led_over"> Let the Treasury pay before it auctions (treat the Treasury and the Fed as one government)</label>
+      <div id="ledger"></div>
+      <div id="ledmsg"></div>
+      <p style="font-size:13px;color:var(--mut)">What to notice: the auction only swaps one bank asset (reserves) for another (securities), at a slightly higher interest rate. The payment to the plumber is what adds money to the town, and the tax is what removes it. In the model, the <i>Share of each deficit sold as bonds</i> slider and the <i>Tax brake</i> slider let you see which of these changes jobs, wages and prices, and which mainly changes the interest bill.</p>
+    </details>
+    <details class="card" style="margin-top:12px">
+      <summary>The equations behind the picture</summary>
+      <p>With <code>profit share = 1 - wage share - r x debt/GDP</code> and <code>investment = max(0, kappa0 + kappa1 x profit share)</code>:</p>
+      <ul>
+        <li>Growth of sales: <code>g = investment / k - depreciation</code></li>
+        <li>Wage share: <code>d(wage share)/dt = wage share x [ alpha x (employment - beta) - gamma ]</code></li>
+        <li>Employment: <code>d(employment)/dt = employment x [ g - gamma - nu ]</code> (capped at 100%)</li>
+        <li>Debt ratio: <code>d(debt)/dt = (investment - (1 - payout) x profit share) - debt x g</code>. The payout share is 0 unless you raise it.</li>
+      </ul>
+      <p><b>Prices and policy layer</b> (on in scenarios 6 to 13; with both switches off, the lines above are exactly the original model):</p>
+      <ul>
+        <li>Prices aim at a markup over unit labor cost: <code>inflation = max(-2%, [(1 + mu) x wage share - 1] / Tp)</code>. Tp is the price lag in years.</li>
+        <li>People adapt their expectations: <code>d(expected inflation)/dt = (inflation - expected inflation) / Te</code>.</li>
+        <li>Wage share: <code>d(wage share)/dt = wage share x [ alpha x (employment - beta) - gamma + theta x expected inflation - inflation ]</code></li>
+        <li>Government: <code>spending = max(0, g0 + g1 x (1 - employment))</code>, <code>taxes = tau0 + tau1 x max(0, inflation - 2%)</code>, <code>deficit f = spending - taxes + interest on reserves and securities</code></li>
+        <li>Profit for investment is <code>profit share + f</code>, and debt becomes <code>d(debt)/dt = (investment - profit share - f) - debt x (g + inflation)</code>.</li>
+        <li>Reserves R and securities S: <code>dR/dt = (1 - b) x f - shift - R x (g + inflation)</code>, <code>dS/dt = b x f + shift - S x (g + inflation)</code>, where b is the share of each deficit sold as bonds and banks move reserves into securities when securities pay more.</li>
+      </ul>
+      <p><b>Trade layer</b> (the Trade switch; scenarios 14 to 24). With tariff <code>t</code>, import elasticity <code>eps</code>, import share <code>m0</code>, export share <code>x0</code>, retaliation <code>rho</code> and imported share of capital goods <code>phi</code>:</p>
+      <ul>
+        <li>Import volume falls: <code>volume = (1 + t)^(-eps)</code>. Paid to foreign sellers: <code>m0 x volume</code>. Tariff revenue: <code>t x m0 x volume</code>, which goes to the government.</li>
+        <li>Exports: <code>x0 x (1 - rho x t)</code>. Trade balance: <code>exports - imports paid</code>.</li>
+        <li>Prices: the extra landed cost of imports, <code>m0 x (1 + t)^(1 - eps) - m0</code>, is added to the wage share inside the markup rule, so a tariff pushes prices up.</li>
+        <li>Capital goods: <code>k</code> becomes <code>k x (1 + phi x t)</code>, so each dollar of investment buys less new capacity and growth slows.</li>
+        <li>The trade balance, less interest on net foreign debt, adds to or subtracts from firms' cash flow (Kalecki's profit identity). Net foreign debt: <code>dF/dt = -(trade balance - interest) - F x (g + inflation)</code>.</li>
+        <li>Currency value <code>e</code> (1 = today): <code>d(e)/dt = e x kE x (trade balance - interest + q)</code>. It falls when the town must borrow more than the world's appetite <code>q</code> for the town's claims, and rises when the world wants more (a reserve currency). A stronger currency cuts exports, <code>x0 x e^(-sigma)</code>, and cheapens imports, so a deficit tends to correct itself when <code>sigma + eps &gt; 1</code>. With <code>kE = 0</code> the currency is fixed.</li>
+        <li>Tariff timing: the tariff is in force for <code>Tariff stays for</code> years, then fades over <code>Years to phase it out</code>. A share <code>psi</code> of the extra capital cost stays after it goes (sunk supply chains).</li>
+      </ul>
+      <p><b>GDP.</b> Output is a fixed multiple (1/<code>k</code>) of the capital stock, so <b>real GDP grows at <code>g = kappa/k - delta</code></b>, the same rate at which capacity grows. Nominal GDP grows at <code>g + inflation</code>. Employment grows at <code>g - gamma - nu</code>, and real GDP per person at <code>g - nu</code>. There is no separate gap between output and capacity in this model: when investment collapses, real GDP growth falls and can turn negative, and the price level is shown as an index that starts at 100.</p>
+      <p><b>Credit.</b> Credit is new borrowing as a share of GDP: the first derivative of debt, <code>D'</code>, divided by GDP. In the model it is <code>kappa - (1 - payout) x (profit after interest + net injection)</code>, the part of investment that cash flow does not pay for, and it is what drives <code>d' = credit - d(g + inflation)</code>. The <b>credit impulse</b> is the change in credit as a share of GDP, per year, which is the first derivative of credit. Measured relative to GDP, the second derivative of debt differs from it only by the term <code>credit &times; (g + inflation)</code>. Both are available in the synoptic matrix.</p>
+      <p><b>Haves and have-nots.</b> Wage earners receive pay, less their share of taxes; they spend a share <code>cw</code> and save the rest as deposits that earn nothing. Owners receive dividends plus all the interest (on cafe loans and government money, less interest paid abroad), less their share of taxes. The stocks fix total household saving: <code>saving = credit + deficit + current account</code>, so owners' saving is what remains after wage earners' saving, and owners' spending is their income less that saving. Financial wealth is <code>private debt + government money - foreign debt</code>; wage earners' wealth grows by their own saving and owners hold the rest. This is a set of memo accounts: it does not feed back into the circuit. It balances exactly in the town without government or trade. With those layers on, the town's spending and income accounts differ by the deficit plus the trade balance (the lab adds the deficit to firms' cash flow on top of sales), so read class spending there as the household budget, not as a national-accounts figure. Wealth is financial only: housing and shares are not in the model.</p>
+      <p>Solved with a 4th-order Runge-Kutta method. The numbers are stylized for teaching, not calibrated to any country.</p>
+    </details>
+    <div class="card notes" style="margin-top:12px">
+      <h3>Analyst's notes</h3>
+<p>Tell the story in four moves (the Minto pyramid: situation, complication, question, resolution). In the printed report your <b>Resolution is printed first, as the bottom line</b>, followed by the situation, complication and question.</p>
+      <label class="lab" for="q_s">Situation: what is the settled background that everyone would agree on?</label>
+      <textarea class="sq" id="q_s" spellcheck="true"></textarea>
+      <label class="lab" for="q_c">Complication: what changed, or what went wrong?</label>
+      <textarea class="sq" id="q_c" spellcheck="true"></textarea>
+      <label class="lab" for="q_q">Question: what question does that raise for the reader?</label>
+      <textarea class="sq" id="q_q" spellcheck="true"></textarea>
+      <label class="lab" for="q_r">Resolution: your answer, the bottom line, in one or two sentences</label>
+      <textarea class="sq" id="q_r" spellcheck="true"></textarea>
+      <label class="lab" for="notes">Other notes (optional)</label>
+      <textarea id="notes" spellcheck="true" placeholder="Anything else: what you wonder, what you would check next, where the model is too simple."></textarea>
+      <div class="nrow">
+        <label for="author">Prepared by</label>
+        <input type="text" id="author" placeholder="Your name (optional)">
+        <button class="pbtn" id="printBtn">Print / save report as PDF</button>
+        <span class="nsave" id="nsave"></span>
+      </div>
+    </div>
+    <div class="card notes" id="lgBox" style="margin-top:12px">
+      <h3>Scenario ledger: the states we are watching</h3>
+      <p>A list of states of the world that could arrive, each worked through the four levels of a mind at work (Lonergan): <b>attend</b> to the data, including what we notice in ourselves; <b>understand</b> it in a model; <b>judge</b> whether it is so; and <b>decide</b> responsibly. Each state also records what to watch for and what would take it off the menu. Plausibility is a judgment you make in this round, not a probability. Everything is saved in this browser and printed in the report.</p>
+      <div class="lgbtns"><button type="button" class="lgb" id="lgAdd">Add a state</button><button type="button" class="lgb" id="lgStart">Start with three lab states</button><span class="nsave" id="lgmsg"></span></div>
+      <div id="lgRows"></div>
+      <label class="lab" for="lgEdges">What would make us leave this menu altogether?</label>
+      <textarea class="sq" id="lgEdges" spellcheck="true" placeholder="The events or evidence that would tell us the list of states itself is wrong: a state nobody had listed, a rule of the game that changed."></textarea>
+      <label class="lab" for="lgUnasked">Whom have we not asked, and what do we know we do not know?</label>
+      <textarea class="sq" id="lgUnasked" spellcheck="true" placeholder="The people, the data and the questions that are missing from this menu."></textarea>
+    </div>
+  </section>
+</div>
+<footer>Goodwin-Keen model of wage share, employment and private debt, with optional price level, government and trade. Everything runs inside this file; no internet needed.</footer>
+</main>
+
+<section id="report" aria-hidden="true"></section>
+
+<script>
+// MODEL-START
+function kappaOf(ps, p){ return Math.max(0, p.kappa0 + p.kappa1 * ps); }
+// the tariff in force at time p._t: it may be switched off after tdur years, phased out over tfade years
+function tariffNow(p){
+  const t = p._t || 0;
+  if (p.tdur >= 100 || t < p.tdur) return p.tariff;
+  if (p.tfade > 0) return Math.max(0, p.tariff * (1 - (t - p.tdur) / p.tfade));
+  return 0;
+}
+// everything the model computes at a state, in one place (used by deriv and by the charts)
+function flows(s, p){
+  const w = s[0], l = s[1], d = s[2], pe = s[3], R = s[4], B = s[5], F = s[6];
+  const e = Math.max(0.4, Math.min(2.5, s[7]));            // value of the town's currency (1 = today)
+  const inf = p.infl > 0.5, gov = p.gov > 0.5, opn = p.open > 0.5;
+  const tau = opn ? tariffNow(p) : 0;
+  const pay = opn ? p.m0 * Math.pow(e, p.eps - 1) * Math.pow(1 + tau, -p.eps) : 0;   // paid to foreign sellers
+  const Trev = tau * pay;                                  // tariff revenue
+  const dcm = opn ? pay * (1 + tau) - p.m0 : 0;            // extra landed cost of imports, share of sales
+  const X = opn ? Math.max(0, p.x0 * (1 - p.rho * tau) * Math.pow(e, -p.sigma)) : 0;  // exports
+  const iB = p.iR + p.spread;
+  const ca = opn ? X - pay - p.iR * F : 0;                 // current account, share of sales
+  const pi = inf ? Math.max(p.pmin, ((1 + p.mu) * (w + dcm) - 1) / p.Tp) : 0;
+  const G = gov ? Math.max(0, p.g0 + p.g1 * (1 - l)) : 0;
+  const T = gov ? p.tau0 + p.tau1 * Math.max(0, pi - p.pstar) + Trev : 0;
+  const fg = gov ? G - T + p.iR * R + iB * B : 0;
+  const f = fg + ca;                                       // net injection into firms' cash flow
+  const ps = 1 - w - p.r * d;
+  let kap = kappaOf(ps + f, p);
+  const keff = p.k * (1 + (opn ? p.phi * Math.max(tau, p.psi * p.tariff) : 0));   // tariffs make capital goods dearer
+  // labor-supply limit: jobs can grow faster than the labor force (gamma + nu) only by hiring the unemployed,
+  // and the unemployment gap closes at most at rate 'hire' a year: growth <= gamma + nu + hire*(1-l)/l.  At l = 1 the limit is gamma + nu.
+  if (p.lcap > 0.5) kap = Math.min(kap, keff * (p.gamma + p.nu + p.delta + p.hire * Math.max(0, 1 - l) / Math.max(l, 0.3)));
+  const g = kap / keff - p.delta;
+  const div = p.pay * Math.max(0, ps + f);                 // profit paid out to owners and households instead of being plowed back
+  return { div, w, l, d, pe, R, B, F, e, pi, G, T, fg, f, ca, X, Mpay: pay, Trev, tau, ps, kap, g, iR: p.iR, iB };
+}
+function deriv(s, p){
+  const x = flows(s, p), gov = p.gov > 0.5, opn = p.open > 0.5;
+  const shift = gov ? p.chi * (x.iB - x.iR) * (x.iB > x.iR ? x.R : x.B) : 0;
+  const gp = x.g + x.pi;
+  return [ x.w * (p.alpha * (x.l - p.beta) - p.gamma + p.theta * x.pe - x.pi),
+           x.l * (x.g - p.gamma - p.nu),
+           (x.kap - (x.ps + x.f) + x.div) - x.d * gp,
+           (x.pi - x.pe) / p.Te,
+           gov ? (1 - p.b) * x.fg - shift - x.R * gp : 0,
+           gov ? p.b * x.fg + shift - x.B * gp : 0,
+           opn ? -x.ca - x.F * gp : 0,
+           opn ? x.e * p.kE * (x.ca + p.q) : 0 ];          // depreciates when the town must borrow more than the world wants to lend
+}
+function rk4(s, p, h){
+  const add = (a, b, f) => a.map((x, i) => x + f * b[i]);
+  const k1 = deriv(s, p);
+  const k2 = deriv(add(s, k1, h / 2), p);
+  const k3 = deriv(add(s, k2, h / 2), p);
+  const k4 = deriv(add(s, k3, h), p);
+  const n = s.map((x, i) => x + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+  if (n[1] > 1) n[1] = 1;
+  if (n[2] < 0) n[2] = 0;   // firms cannot owe less than nothing: profit beyond investment is paid out (dividends), not hoarded
+  if (n[4] < 0) n[4] = 0;
+  if (n[5] < 0) n[5] = 0;
+  n[7] = Math.max(0.4, Math.min(2.5, n[7]));
+  return n;
+}
+function m0n(o){ return o.t.length; }
+function simulate(st){
+  const h = 0.05, n = Math.round(st.T / h), sp = Object.assign({}, st);
+  const out = { t: [], w: [], l: [], d: [], pi: [], pe: [], f: [], G: [], Tx: [], R: [], B: [], N: [], F: [], X: [], M: [], nx: [], e: [], tf: [], g: [], gn: [], Y: [], P: [], cr: [], ci: [], div: [], kap: [], ca: [], ps: [] };
+  const b0 = st.n0 * (st.gov > 0.5 ? 1 : 0), F0 = st.open > 0.5 ? st.F0 : 0;
+  let s = [st.w0, st.l0, st.d0, 0, b0 * (1 - st.b), b0 * st.b, F0, 1];
+  for (let i = 0; i <= n; i++){
+    sp._t = i * h;
+    const x = flows(s, sp);
+    out.t.push(i * h); out.w.push(s[0]); out.l.push(s[1]); out.d.push(s[2]);
+    out.pi.push(x.pi); out.pe.push(s[3]); out.f.push(x.fg); out.G.push(x.G); out.Tx.push(x.T);
+    out.R.push(s[4]); out.B.push(s[5]); out.N.push(s[4] + s[5]);
+    out.F.push(s[6]); out.X.push(x.X); out.M.push(x.Mpay); out.nx.push(x.X - x.Mpay); out.e.push(x.e); out.tf.push(x.tau); out.g.push(x.g); out.gn.push(x.g + x.pi);
+    out.div.push(x.div); out.kap.push(x.kap); out.ca.push(x.ca); out.ps.push(x.ps);
+    out.cr.push(x.kap - (x.ps + x.f) + x.div);   // credit: new borrowing as a share of GDP (the first derivative of debt, divided by GDP)
+    s = rk4(s, sp, h);
+    if (!isFinite(s.reduce((a, b) => a + b, 0))) break;
+  }
+  // real GDP and the price level, as indexes (start = 100), from the growth rate and inflation
+  for (let i = 0; i < out.t.length; i++){
+    out.Y.push(i ? out.Y[i - 1] * Math.exp(h * (out.g[i - 1] + out.g[i]) / 2) : 100);
+    out.P.push(i ? out.P[i - 1] * Math.exp(h * (out.pi[i - 1] + out.pi[i]) / 2) : 100);
+  }
+  // haves and have-nots: income, consumption and financial wealth of wage earners and owners (memo accounts; no feedback on the circuit)
+  // Wage earners: pay (less their share of taxes), a share cw of it spent, the rest saved; their savings earn nothing.
+  // Owners: dividends plus all interest (bank loans, government money, less interest paid abroad), less their share of taxes.
+  // Households' total saving is fixed by the stocks: saving = new borrowing + deficit + current account, so owners' saving is what is left
+  // and their consumption is their income less that saving. Total household financial wealth = private debt + government money - foreign debt.
+  ['Yw', 'Yo', 'Cw', 'Co', 'Sw', 'So', 'Ww', 'Wo', 'Wt', 'sInc', 'sCon', 'sWea', 'oRate'].forEach(k => out[k] = []);
+  const iBs = st.iR + st.spread, cw = st.cw;
+  for (let i = 0; i < m0n(out); i++){
+    const d = out.d[i], R = out.R[i], B = out.B[i], F = out.F[i];
+    const yo = st.r * d + st.iR * R + iBs * B - st.iR * F + out.div[i], yw = out.w[i];
+    const tot = Math.max(1e-9, yw + yo), T = out.Tx[i];
+    const ywn = yw - T * yw / tot, yon = yo - T * yo / tot;
+    const sh = out.cr[i] + out.f[i] + out.ca[i];
+    const sw = (1 - cw) * ywn, so = sh - sw;
+    out.Yw.push(ywn); out.Yo.push(yon); out.Sw.push(sw); out.So.push(so);
+    out.Cw.push(cw * ywn); out.Co.push(yon - so);
+    out.Wt.push(d + R + B - F);
+  }
+  { let ww = st.ws0 * out.Wt[0];
+    for (let i = 0; i < out.t.length; i++){
+      out.Ww.push(ww); out.Wo.push(out.Wt[i] - ww);
+      if (i + 1 < out.t.length){
+        const k1 = out.Sw[i] - ww * out.gn[i], p1 = ww + h * k1;
+        const k2 = out.Sw[i + 1] - p1 * out.gn[i + 1];
+        ww = ww + h * (k1 + k2) / 2;
+      }
+    }
+    for (let i = 0; i < out.t.length; i++){
+      out.sInc.push(out.Yo[i] / Math.max(1e-9, out.Yw[i] + out.Yo[i]));
+      out.sCon.push(out.Co[i] / Math.max(1e-9, out.Cw[i] + out.Co[i]));
+      out.sWea.push(out.Wt[i] > 1e-9 ? out.Wo[i] / out.Wt[i] : NaN);
+      out.oRate.push(out.Yo[i] > 1e-9 ? out.Co[i] / out.Yo[i] : NaN);
+    }
+  }
+  // credit impulse: how fast credit (as a share of GDP) is changing, per year
+  const m = out.cr.length;
+  for (let i = 0; i < m; i++){
+    const a = Math.max(0, i - 1), b = Math.min(m - 1, i + 1);
+    out.ci.push(b > a ? (out.cr[b] - out.cr[a]) / ((b - a) * h) : 0);
+  }
+  return out;
+}
+// MODEL-END
+
+const pct = v => (v * 100).toFixed(1) + '%';
+const pct0 = v => pct(Math.abs(v) < 5e-4 ? 0 : v);
+const onoff = v => v > 0.5 ? 'On' : 'Off';
+const yrs = v => v.toFixed(1) + ' yrs';
+const num2 = v => v.toFixed(2);
+const num3 = v => v.toFixed(3);
+
+const GROUPS = [
+ { title: 'Workers and jobs', items: [
+  { key:'alpha', label:'Wage push', min:0.1, max:3, step:0.05, f:num2,
+    help:'How hard baristas push wages up when jobs are plentiful (and how quickly pay slips when jobs are scarce).' },
+  { key:'beta', label:'Comfortable employment rate', min:0.8, max:0.98, step:0.01, f:pct,
+    help:'The employment rate at which wages grow just fast enough to match productivity. Above it, wages gain; below it, they fall behind.' },
+  { key:'gamma', label:'Productivity growth', min:0, max:0.06, step:0.005, f:pct,
+    help:'How much more each barista can produce every year. The same output then needs fewer workers: a drag on jobs.' },
+  { key:'nu', label:'Labor force growth', min:-0.01, max:0.03, step:0.005, f:pct,
+    help:'How fast the number of people wanting work grows each year.' },
+  { key:'lcap', label:'Labor-supply limit on growth', min:0, max:1, step:1, f:onoff,
+    help:'On: the town cannot grow faster than productivity plus labor-force growth, except by hiring people who are out of work, and only as fast as the next setting allows. At full employment growth is held to productivity plus labor-force growth, and unspent profit pays down debt. Off: the original model, where growth can run past the labor supply.' },
+  { key:'hire', label:'Hiring speed (share of the jobless gap closed per year)', min:0.05, max:1, step:0.05, f:pct,
+    help:'How fast cafes can find and train the unemployed. At 25%, a 8-point gap in jobs closes by at most 2 points a year. Used only when the labor-supply limit is On.' } ]},
+ { title: 'Firms and banks', items: [
+  { key:'k', label:'Capital per dollar of sales', min:2, max:4, step:0.1, f:num2,
+    help:'Dollars of machines and buildings needed to produce one dollar of yearly sales. About 3 for the U.S.' },
+  { key:'delta', label:'Equipment wear-out rate', min:0.01, max:0.1, step:0.005, f:pct,
+    help:'Share of equipment that wears out each year and must be replaced.' },
+  { key:'r', label:'Interest rate', min:0.01, max:0.30, step:0.005, f:pct,
+    help:'What the bank charges on the cafes\' debt. Interest is paid out of the owners\' profit.' },
+  { key:'kappa0', label:'Owners\' baseline optimism', min:-0.7, max:0, step:0.01, f:num2,
+    help:'Higher means owners invest more at any given profit, and borrow to do it. Negative values mean they hold back when profits are thin.' },
+  { key:'kappa1', label:'Investment response to profit', min:0.5, max:6, step:0.1, f:num2,
+    help:'How strongly owners raise investment when profit rises (and cut it when profit falls).' },
+  { key:'pay', label:'Profit paid out (dividends)', min:0, max:0.8, step:0.01, f:pct,
+    help:'The share of profit that owners pay out instead of plowing back. It goes to households as deposits, to be spent or saved, so it moves no money out of the town. Every dollar paid out is a dollar the cafes must borrow to keep investing, so a higher payout means a higher settled debt. At 0% all profit is plowed back (the original model).' } ]},
+ { title: 'Starting point', items: [
+  { key:'w0', label:'Starting wage share', min:0.35, max:0.95, step:0.01, f:pct, help:'Cents of each sales dollar paid as wages at the start.' },
+  { key:'l0', label:'Starting employment rate', min:0.6, max:1, step:0.01, f:pct, help:'Share of people with jobs at the start.' },
+  { key:'d0', label:'Starting debt (years of sales)', min:0, max:5, step:0.1, f:num2, help:'What the cafes owe the bank, in years of the town\'s total sales.' },
+  { key:'T', label:'Years to simulate', min:20, max:200, step:10, f:v=>v+' yrs', help:'Length of the run, in model years.' } ]},
+ { title: 'Haves and have-nots', fold:true, items: [
+  { key:'cw', label:'Wage earners: share of pay spent', min:0.5, max:1, step:0.01, f:pct,
+    help:'The share of their pay that wage earners spend. The rest is saved and held as deposits that earn nothing. Owners spend whatever is left of their income after the saving that the town\'s accounts require, so you do not set it; the chart shows what it comes to.' },
+  { key:'ws0', label:'Wage earners: share of household wealth at the start', min:0, max:1, step:0.05, f:pct,
+    help:'How the town\'s financial wealth (deposits and government money, less foreign debt) is split at the start between wage earners and owners. After that, each group\'s wealth grows by its own saving.' } ]},
+ { title: 'Prices and expectations', fold:true, items: [
+  { key:'infl', label:'Prices', min:0, max:1, step:1, f:onoff, help:'Off: no prices in the model (the original three-line town). On: cafes set prices, and inflation or falling prices change wages and the real weight of debt.' },
+  { key:'mu', label:'Cafe markup over labor cost', min:0.1, max:1.6, step:0.001, f:pct, help:'Cafes aim to price at labor cost plus this markup. When the wage share rises above 1 / (1 + markup), prices start to rise. The default is the markup at which the starting town has no inflation.' },
+  { key:'Tp', label:'Price lag', min:0.5, max:10, step:0.5, f:yrs, help:'Years the cafes take to close the gap between their price and their target price. Short lag: prices jump quickly. Long lag: sticky prices.' },
+  { key:'Te', label:'Expectations lag', min:0.5, max:10, step:0.5, f:yrs, help:'Years people take to adapt what they expect inflation to be to what they see (adaptive expectations).' },
+  { key:'theta', label:'Wages follow expected prices', min:0, max:1, step:0.05, f:pct, help:'Share of expected inflation that baristas win back in their raises. At 100% wages keep up fully with the inflation people expect.' } ]},
+ { title: 'Government and money', fold:true, items: [
+  { key:'gov', label:'Government', min:0, max:1, step:1, f:onoff, help:'Off: no government. On: it spends, taxes, pays interest and creates reserves and securities.' },
+  { key:'g0', label:'Spending when jobs are full', min:0.05, max:0.35, step:0.01, f:pct, help:'Government spending as a share of sales when everyone has a job.' },
+  { key:'g1', label:'Extra spending when jobs are scarce', min:0, max:2, step:0.05, f:num2, help:'Each point of unemployment adds this many points of sales to government spending. Zero means no response to the job market.' },
+  { key:'tau0', label:'Normal taxes', min:0.1, max:0.35, step:0.01, f:pct, help:'Taxes as a share of sales when inflation is on target.' },
+  { key:'tau1', label:'Tax brake on inflation', min:0, max:5, step:0.25, f:num2, help:'Each point of inflation above 2% raises taxes by this many points of sales. This is taxes as an inflation control, not as a way to fund spending.' },
+  { key:'b', label:'Share of each deficit sold as bonds', min:0, max:1, step:0.1, f:pct, help:'At 100% every new dollar of deficit is matched by a bond auction. At 0% none is, and the new money stays as bank reserves.' },
+  { key:'iR', label:'Interest paid on reserves', min:0, max:0.05, step:0.005, f:pct, help:'What the central bank pays banks on their checking accounts at the Fed. A policy choice.' },
+  { key:'spread', label:'Extra interest on securities', min:0, max:0.03, step:0.005, f:pct, help:'How much more securities pay than reserves. Banks move money from reserves into securities when this is positive.' },
+  { key:'n0', label:'Starting government money held by banks', min:0, max:1.5, step:0.1, f:pct, help:'Reserves plus securities at the start, as a share of a year\'s sales (about 60% in the starting town).' } ]},
+ { title: 'Trade and tariffs', fold:true, items: [
+  { key:'open', label:'Trade', min:0, max:1, step:1, f:onoff, help:'Off: the town trades with no one. On: it exports and imports, and the gap between them builds up foreign debt or foreign savings.' },
+  { key:'tariff', label:'Tariff on imports', min:0, max:0.6, step:0.05, f:pct, help:'A tax on imports at the border. It raises what importers pay, cuts the volume imported, and sends revenue to the government.' },
+  { key:'x0', label:'Exports', min:0.05, max:0.25, step:0.01, f:pct, help:'What the town sells abroad each year, as a share of its sales, before any retaliation.' },
+  { key:'m0', label:'Imports before the tariff', min:0.05, max:0.25, step:0.01, f:pct, help:'What the town buys from abroad each year, as a share of its sales, with no tariff. Equal to exports means balanced trade.' },
+  { key:'eps', label:'How much imports fall when dearer', min:0, max:1.5, step:0.1, f:num2, help:'Low means buyers have few alternatives (machines, parts), so the tariff mostly raises costs. High means buyers switch away, so costs rise less but imports shrink more.' },
+  { key:'phi', label:'Imported share of capital goods', min:0, max:1, step:0.05, f:pct, help:'The more the cafes\' machines and parts come from abroad, the more a tariff makes each new unit of capacity cost, and the slower growth gets.' },
+  { key:'rho', label:'Foreign retaliation', min:0, max:1, step:0.1, f:pct, help:'How far exports fall for each point of tariff. At 100%, a 25% tariff cuts exports by 25%.' },
+  { key:'tdur', label:'Tariff stays for', min:5, max:100, step:5, f:v => v >= 100 ? 'Permanent' : v + ' yrs', help:'How many years the tariff stays in force before it is lifted. Permanent means it never comes off during the run.' },
+  { key:'tfade', label:'Years to phase it out', min:0, max:20, step:1, f:v => v + ' yrs', help:'After the tariff is lifted, how many years it takes to fall to zero. Zero means it vanishes at once.' },
+  { key:'psi', label:'Share of the extra capital cost that is permanent', min:0, max:1, step:0.1, f:pct, help:'Supply chains that were re-routed or sold off do not come back when the tariff goes. This share of the extra capital cost stays for good.' },
+  { key:'kE', label:'How fast the currency moves', min:0, max:5, step:0.5, f:v => v == 0 ? 'Fixed' : num2(v), help:'Zero: the currency never moves (no exchange rate). Higher: it strengthens or weakens faster when borrowing differs from what the world will lend.' },
+  { key:'q', label:'World\'s appetite for the town\'s money', min:0, max:0.06, step:0.005, f:pct, help:'Each year the world wants to hold this much more of the town\'s money and securities, as a share of the town\'s sales (reserve-currency demand). Zero: a currency nobody needs to hold. Higher: the town can run a trade deficit with a strong currency.' },
+  { key:'sigma', label:'Exports lost when the currency strengthens', min:0.2, max:2, step:0.1, f:num2, help:'How strongly foreign buyers cut back on the town\'s goods when its currency gets dearer. With imports, this decides whether a stronger currency widens the trade deficit.' },
+  { key:'F0', label:'Starting net foreign debt', min:-0.5, max:1.5, step:0.1, f:pct, help:'What the town owes the rest of the world at the start, as a share of a year\'s sales. Negative means the world owes the town.' } ]}
+];
+
+const BASE = { alpha:0.5, beta:0.9, gamma:0.02, nu:0.01, delta:0.05, k:3, r:0.05,
+               kappa0:-0.408, kappa1:3, pay:0, cw:0.98, ws0:0.35, lcap:1, hire:0.25, w0:0.744, l0:0.94, d0:0.8, T:100,
+               infl:0, mu:0.344, Tp:2, Te:2, theta:0.5, pmin:-0.02,
+               gov:0, g0:0.18, g1:0.5, tau0:0.20, tau1:0, pstar:0.02, b:1, iR:0.01, spread:0.01, chi:10, n0:0.6,
+               open:0, tariff:0, x0:0.14, m0:0.14, eps:0.5, phi:0.25, rho:0.5, F0:0,
+               q:0, kE:0, sigma:1, tdur:100, tfade:0, psi:0 };
+
+const SCEN = [
+ { name:'Calm cycles', set:{ w0:0.70, l0:0.92, d0:0.3 },
+   story:'Imagine a town of cafes. When jobs are plentiful, baristas win raises, owners\' profit thins and expansion slows. Jobs get scarce, raises stall, profit recovers and hiring resumes. I wonder: does anyone have to make a mistake for this to keep happening?' },
+ { name:'Credit boom', set:{ kappa0:-0.348 },
+   story:'Imagine the banks start lending freely and owners feel optimistic. Each loan becomes someone\'s wage and someone\'s latte, so everything looks healthy while the debt ratio creeps up. I wonder: which line shows the warning, and would you notice it from inside the town?' },
+ { name:'Financial crisis', set:{ d0:3.5 },
+   story:'Imagine the town owes the bank 3.5 years of all its sales. At 5% interest, 17.5 cents of every sales dollar go to the bank, leaving owners almost nothing to invest. Hiring stops and jobs vanish. I wonder: why does the debt line keep rising at first even though no one is borrowing more?' },
+ { name:'Crisis + rate shock', set:{ d0:3.5, r:0.07 },
+   story:'Imagine the same debt, but the bank raises its rate to 7%. I wonder: how much deeper does the slump go, and who ends up paying for the recovery: owners, baristas or the bank?' },
+ { name:'Faster productivity', set:{ gamma:0.035 },
+   story:'Imagine new machines let each barista pour far more coffee. I wonder: why does the steady state end with a lower wage share, a higher debt ratio and tighter jobs? What is productivity growth doing to the loop?' },
+ { name:'Prices join the party', set:{ w0:0.70, l0:0.92, d0:0.3, infl:1 },
+   story:'Imagine the cafes now set prices as labor cost plus a markup, and baristas ask for raises that anticipate price rises. When pay claims a bigger share of sales than the markup allows, prices rise. I wonder: does inflation lead the wage share or follow it? And what does a rise in prices do to what the cafes owe the bank?' },
+ { name:'Crisis with falling prices', set:{ d0:3.5, infl:1 },
+   story:'Imagine the 3.5-years-of-sales debt crisis again, but now prices are free to fall, by up to 2% a year. The bank still wants the same dollars back, so every dollar of debt weighs more each year. I wonder: do falling prices help the cafes or hurt them? Pin scenario 3 and compare.' },
+ { name:'Deficit-financed recovery', set:{ d0:3.5, infl:1, gov:1 },
+   story:'Imagine the town\'s government spends more as jobs disappear and collects less in taxes. The extra dollars land in cafe tills and restore profit. I wonder: where do those dollars come from, and who ends up holding the government\'s "debt"? Watch the chart of reserves and securities, and the cafes\' private debt.' },
+ { name:'Austerity instead', set:{ d0:3.5, infl:1, gov:1, g0:0.15, g1:0 },
+   story:'Imagine that in the same crisis the government cuts spending and runs a surplus. I wonder: what happens to the cafes\' debt and to jobs? What happens to the government money that banks were holding?' },
+ { name:'Spending surge, no brake', set:{ infl:1, gov:1, g0:0.24 },
+   story:'Imagine the government raises its spending by six points of sales in a town that is already near full employment. I wonder: when jobs reach 100%, where does the extra demand go?' },
+ { name:'Spending surge + tax brake', set:{ infl:1, gov:1, g0:0.24, tau1:3 },
+   story:'Imagine the same surge, but taxes rise whenever inflation climbs above 2%. I wonder: is the government raising taxes because it needs the money, or because the town has more money than goods?' },
+ { name:'Bonds or no bonds', set:{ d0:3.5, infl:1, gov:1, b:0 },
+   story:'Imagine the same recovery as scenario 8, but the Treasury sells no bonds at all, and the new money simply stays in bank reserves. I wonder: what changes for jobs, wages and private debt? What changes for the government\'s interest bill?' },
+ { name:'Wage-price spiral', set:{ infl:1, gov:1, g0:0.24, theta:1, Te:0.5, Tp:0.5 },
+   story:'Imagine raises track expected inflation one for one, expectations adjust within six months, and prices follow wages within six months. I wonder: how fast does it run away, and what slows it down? Try the lag sliders and the tax brake.' },
+ { name:'Trade deficit', set:{ open:1, infl:1, x0:0.12 },
+   story:'Imagine the town buys 14 cents of imports for every sales dollar but sells only 12 cents abroad. The two-cent gap is paid for by borrowing from the world. I wonder: what does a standing trade deficit do to the cafes\' profit, and who is lending the difference? Watch net foreign debt.' },
+ { name:'Twin deficits', set:{ open:1, infl:1, gov:1, x0:0.12 },
+   story:'Imagine the same trade deficit, now with a government that also runs a deficit. I wonder: where does the government\'s spending land? Compare cafe profit and private debt with scenario 14.' },
+ { name:'Export boom', set:{ open:1, infl:1, x0:0.18 },
+   story:'Imagine the world suddenly buys four cents more of the town\'s coffee per sales dollar. I wonder: what happens to jobs, wages and prices when exports surge, and who owes whom afterward?' },
+ { name:'Tariff shock', set:{ open:1, infl:1, tariff:0.25 },
+   story:'Imagine a 25% tariff on all imports. Importers pay more, so cafes\' costs go up and prices follow. I wonder: do prices keep rising, or jump once? Who pays, and what happens to exports, jobs and debt?' },
+ { name:'Tariff on the capital supply chain', set:{ open:1, infl:1, tariff:0.25, phi:0.6, eps:0.3 },
+   story:'Imagine the same tariff, but most of the cafes\' machines and parts come from abroad and have no easy substitute. I wonder: why does this hit growth harder than a tariff on coffee mugs? What does it do to the debt the owners took on to expand?' },
+ { name:'Tariff and retaliation', set:{ open:1, infl:1, tariff:0.25, rho:1 },
+   story:'Imagine the world answers the tariff with tariffs of its own, so exports fall one for one. I wonder: who gains from the tariff once exports fall, and what happens to the trade balance and to foreign debt?' },
+ { name:'Reserve currency deficit', set:{ open:1, infl:1, x0:0.12, q:0.03, kE:2 },
+   story:'Imagine the world wants to hold the town\'s money as its savings, so it keeps lending to the town even though the town buys more than it sells. I wonder: why does the currency get stronger while the deficit grows? What does a strong currency do to the town\'s exports, and how long can this last?' },
+ { name:'Non-reserve currency deficit', set:{ open:1, infl:1, x0:0.12, q:0, kE:2 },
+   story:'Imagine the same trade deficit, but nobody abroad needs to hold the town\'s money. The town can only borrow if its currency weakens. I wonder: what does a weaker currency do to exports, to import prices, and to the deficit itself? Compare with scenario 20.' },
+ { name:'Tariff, then removed', set:{ open:1, infl:1, tariff:0.25, tdur:10, tfade:5, psi:0.5 },
+   story:'Imagine the 25% tariff is lifted after ten years and phased out over five more. But half of the extra cost of machines and parts stays, because the supply chains were rebuilt. I wonder: how long does it take the town to return to where it started, and which line is slowest to come back?' },
+ { name:'Tariff with a strong dollar', set:{ open:1, infl:1, tariff:0.25, kE:2, q:0.02 },
+   story:'Imagine a tariff, in a town whose money the world wants to hold. The tariff shrinks imports, which should strengthen the currency further. I wonder: does the stronger currency undo the tariff? Compare the trade balance with scenario 17.' },
+ { name:'Tariff with a weak-currency town', set:{ open:1, infl:1, tariff:0.25, kE:2, q:0 },
+   story:'Imagine the same tariff, but nobody abroad needs the town\'s money. The shrinking deficit lets the currency slip back. I wonder: what does a floating currency do to the tariff\'s effect on prices and jobs?' }
+];
+const NSCEN = SCEN.length;   // the first 24 are the classroom scenarios; the rest are country presets
+SCEN.push(
+{ name:"Country: United States", set:{"w0": 0.5782, "l0": 0.955, "d0": 1.5, "beta": 0.931, "gamma": 0.012, "nu": 0.006, "r": 0.05, "kappa1": 1.765, "pay": 0.49, "mu": 0.73, "g0": 0.18, "tau0": 0.15, "x0": 0.11, "m0": 0.14, "alpha": 0.5, "k": 3, "delta": 0.05, "kappa0": -0.408},
+   story:"Imagine an economy with United States's rough numbers: wage share 58% of GDP, employment 96%, private debt 1.50 years of GDP, trend growth 1.8% a year. It starts settled, so the lines are flat until you shock it. Owners pay out about 49% of profit as dividends and plow back the rest. I wonder: how much of the debt line is the payout, and what if owners paid out less? Try the Prices or Government layer, or raise the interest rate two points. These are rough teaching values, not estimates." },
+{ name:"Country: United Kingdom", set:{"w0": 0.6152, "l0": 0.955, "d0": 1.6, "beta": 0.941, "gamma": 0.006999999999999999, "nu": 0.005, "r": 0.045, "kappa1": 1.899, "pay": 0.467, "mu": 0.625, "g0": 0.205, "tau0": 0.185, "x0": 0.25, "m0": 0.25, "alpha": 0.5, "k": 3, "delta": 0.05, "kappa0": -0.408},
+   story:"Imagine an economy with United Kingdom's rough numbers: wage share 62% of GDP, employment 96%, private debt 1.60 years of GDP, trend growth 1.2% a year. It starts settled, so the lines are flat until you shock it. Owners pay out about 47% of profit as dividends and plow back the rest. I wonder: does a higher interest rate hurt jobs more here than in the United States, with its higher debt? Try the Prices or Government layer, or raise the interest rate two points. These are rough teaching values, not estimates." },
+{ name:"Country: Germany", set:{"w0": 0.6462, "l0": 0.96, "d0": 1.0, "beta": 0.942, "gamma": 0.009000000000000001, "nu": 0.002, "r": 0.03, "kappa1": 1.825, "pay": 0.469, "mu": 0.548, "g0": 0.24, "tau0": 0.23, "x0": 0.25, "m0": 0.25, "alpha": 0.5, "k": 3, "delta": 0.05, "kappa0": -0.408},
+   story:"Imagine an economy with Germany's rough numbers: wage share 65% of GDP, employment 96%, private debt 1.00 years of GDP, trend growth 1.1% a year. It starts settled, so the lines are flat until you shock it. Owners pay out about 47% of profit as dividends and plow back the rest. I wonder: the high wage share leaves a thin profit share: how much room does that leave for debt? Try the Prices or Government layer, or raise the interest rate two points. These are rough teaching values, not estimates." },
+{ name:"Country: Japan", set:{"w0": 0.55, "l0": 0.973, "d0": 1.7, "beta": 0.957, "gamma": 0.008, "nu": 0.001, "r": 0.015, "kappa1": 1.378, "pay": 0.619, "mu": 0.818, "g0": 0.2, "tau0": 0.17, "x0": 0.2, "m0": 0.21, "alpha": 0.5, "k": 3, "delta": 0.05, "kappa0": -0.408},
+   story:"Imagine an economy with Japan's rough numbers: wage share 55% of GDP, employment 97%, private debt 1.70 years of GDP, trend growth 0.9% a year. It starts settled, so the lines are flat until you shock it. Owners pay out about 62% of profit as dividends and plow back the rest. I wonder: with interest this low, what would a three-point rise do to a debt of 1.7 years of sales? Try the Prices or Government layer, or raise the interest rate two points. These are rough teaching values, not estimates. The wage share for this economy is a guess; it was not in the data file." },
+{ name:"Country: Poland", set:{"w0": 0.52, "l0": 0.97, "d0": 0.75, "beta": 0.914, "gamma": 0.027999999999999997, "nu": -0.002, "r": 0.065, "kappa1": 1.475, "pay": 0.517, "mu": 0.923, "g0": 0.21, "tau0": 0.19, "x0": 0.25, "m0": 0.25, "alpha": 0.5, "k": 3, "delta": 0.05, "kappa0": -0.408},
+   story:"Imagine an economy with Poland's rough numbers: wage share 52% of GDP, employment 97%, private debt 0.75 years of GDP, trend growth 2.6% a year. It starts settled, so the lines are flat until you shock it. Owners pay out about 52% of profit as dividends and plow back the rest. I wonder: fast productivity growth and a shrinking labor force: which limit binds first, labor or profit? Try the Prices or Government layer, or raise the interest rate two points. These are rough teaching values, not estimates. The wage share for this economy is a guess; it was not in the data file." },
+{ name:"Country: China", set:{"w0": 0.5192, "l0": 0.95, "d0": 2.1, "beta": 0.84, "gamma": 0.055, "nu": 0.0, "r": 0.045, "kappa1": 1.872, "pay": 0.484, "mu": 0.926, "g0": 0.17, "tau0": 0.13, "x0": 0.2, "m0": 0.17, "alpha": 0.5, "k": 3, "delta": 0.05, "kappa0": -0.408},
+   story:"Imagine an economy with China's rough numbers: wage share 52% of GDP, employment 95%, private debt 2.10 years of GDP, trend growth 5.5% a year. It starts settled, so the lines are flat until you shock it. Owners pay out about 48% of profit as dividends and plow back the rest. I wonder: with growth near 5%, does the labor-supply limit ever bind, and what does the payout do to the debt ratio? Try the Prices or Government layer, or raise the interest rate two points. These are rough teaching values, not estimates." },
+{ name:"Country: South Korea", set:{"w0": 0.6464, "l0": 0.97, "d0": 2.1, "beta": 0.926, "gamma": 0.022000000000000002, "nu": 0.004, "r": 0.04, "kappa1": 2.359, "pay": 0.357, "mu": 0.547, "g0": 0.16, "tau0": 0.165, "x0": 0.25, "m0": 0.25, "alpha": 0.5, "k": 3, "delta": 0.05, "kappa0": -0.408},
+   story:"Imagine an economy with South Korea's rough numbers: wage share 65% of GDP, employment 97%, private debt 2.10 years of GDP, trend growth 2.6% a year. It starts settled, so the lines are flat until you shock it. Owners pay out about 36% of profit as dividends and plow back the rest. I wonder: a high debt and a low payout: which of the two keeps the debt line where it is? Try the Prices or Government layer, or raise the interest rate two points. These are rough teaching values, not estimates." },
+{ name:"Country: Singapore", set:{"w0": 0.42, "l0": 0.98, "d0": 1.3, "beta": 0.95, "gamma": 0.015, "nu": 0.01, "r": 0.035, "kappa1": 1.184, "pay": 0.64, "mu": 1.381, "g0": 0.08, "tau0": 0.08, "x0": 0.25, "m0": 0.25, "alpha": 0.5, "k": 3, "delta": 0.05, "kappa0": -0.408},
+   story:"Imagine an economy with Singapore's rough numbers: wage share 42% of GDP, employment 98%, private debt 1.30 years of GDP, trend growth 2.5% a year. It starts settled, so the lines are flat until you shock it. Owners pay out about 64% of profit as dividends and plow back the rest. I wonder: a very low wage share and a high payout: who holds the profit that is not invested? Try the Prices or Government layer, or raise the interest rate two points. These are rough teaching values, not estimates. The wage share for this economy is a guess; it was not in the data file." },
+{ name:"Country: Vietnam", set:{"w0": 0.4706, "l0": 0.978, "d0": 1.3, "beta": 0.878, "gamma": 0.05, "nu": 0.01, "r": 0.08, "kappa1": 1.735, "pay": 0.408, "mu": 1.125, "g0": 0.11, "tau0": 0.095, "x0": 0.25, "m0": 0.25, "alpha": 0.5, "k": 3, "delta": 0.05, "kappa0": -0.408},
+   story:"Imagine an economy with Vietnam's rough numbers: wage share 47% of GDP, employment 98%, private debt 1.30 years of GDP, trend growth 6.0% a year. It starts settled, so the lines are flat until you shock it. Owners pay out about 41% of profit as dividends and plow back the rest. I wonder: fast growth and a falling wage share: what must change in the model to reproduce the fall? Try the Prices or Government layer, or raise the interest rate two points. These are rough teaching values, not estimates." },
+{ name:"Country: India", set:{"w0": 0.4292, "l0": 0.94, "d0": 0.55, "beta": 0.85, "gamma": 0.045, "nu": 0.015, "r": 0.09, "kappa1": 1.416, "pay": 0.43, "mu": 1.33, "g0": 0.14, "tau0": 0.09, "x0": 0.22, "m0": 0.25, "alpha": 0.5, "k": 3, "delta": 0.05, "kappa0": -0.408},
+   story:"Imagine an economy with India's rough numbers: wage share 43% of GDP, employment 94%, private debt 0.55 years of GDP, trend growth 6.0% a year. It starts settled, so the lines are flat until you shock it. Owners pay out about 43% of profit as dividends and plow back the rest. I wonder: a low wage share, low debt and fast labor-force growth: what limits growth, jobs or credit? Try the Prices or Government layer, or raise the interest rate two points. These are rough teaching values, not estimates." },
+{ name:"Country: Brazil", set:{"w0": 0.4968, "l0": 0.905, "d0": 0.7, "beta": 0.895, "gamma": 0.005, "nu": 0.01, "r": 0.14, "kappa1": 1.488, "pay": 0.545, "mu": 1.013, "g0": 0.2, "tau0": 0.165, "x0": 0.17, "m0": 0.16, "alpha": 0.5, "k": 3, "delta": 0.05, "kappa0": -0.408},
+   story:"Imagine an economy with Brazil's rough numbers: wage share 50% of GDP, employment 90%, private debt 0.70 years of GDP, trend growth 1.5% a year. It starts settled, so the lines are flat until you shock it. Owners pay out about 55% of profit as dividends and plow back the rest. I wonder: at a 14% interest rate, how much of profit goes to the bank before owners decide anything? Try the Prices or Government layer, or raise the interest rate two points. These are rough teaching values, not estimates." },
+{ name:"Country: Argentina", set:{"w0": 0.461, "l0": 0.92, "d0": 0.15, "beta": 0.92, "gamma": 0.0, "nu": 0.012, "r": 0.3, "kappa1": 1.202, "pay": 0.627, "mu": 1.169, "g0": 0.19, "tau0": 0.15, "x0": 0.17, "m0": 0.15, "alpha": 0.5, "k": 3, "delta": 0.05, "kappa0": -0.408},
+   story:"Imagine an economy with Argentina's rough numbers: wage share 46% of GDP, employment 92%, private debt 0.15 years of GDP, trend growth 1.2% a year. It starts settled, so the lines are flat until you shock it. Owners pay out about 63% of profit as dividends and plow back the rest. I wonder: what does a 30% interest rate do to profit after interest, and why is the debt so low? Try the Prices or Government layer, or raise the interest rate two points. These are rough teaching values, not estimates." },
+{ name:"Country: Sub-Saharan Africa", set:{"w0": 0.3972, "l0": 0.93, "d0": 0.3, "beta": 0.914, "gamma": 0.008, "nu": 0.027000000000000003, "r": 0.12, "kappa1": 1.17, "pay": 0.569, "mu": 1.518, "g0": 0.11, "tau0": 0.075, "x0": 0.25, "m0": 0.25, "alpha": 0.5, "k": 3, "delta": 0.05, "kappa0": -0.408},
+   story:"Imagine an economy with Sub-Saharan Africa's rough numbers: wage share 40% of GDP, employment 93%, private debt 0.30 years of GDP, trend growth 3.5% a year. It starts settled, so the lines are flat until you shock it. Owners pay out about 57% of profit as dividends and plow back the rest. I wonder: labor-force growth near 3%: how fast must the economy grow for employment not to fall? Try the Prices or Government layer, or raise the interest rate two points. These are rough teaching values, not estimates." },
+{ name:"Country: DRC", set:{"w0": 0.4, "l0": 0.96, "d0": 0.05, "beta": 0.95, "gamma": 0.005, "nu": 0.03, "r": 0.15, "kappa1": 1.119, "pay": 0.573, "mu": 1.5, "g0": 0.075, "tau0": 0.06, "x0": 0.25, "m0": 0.25, "alpha": 0.5, "k": 3, "delta": 0.05, "kappa0": -0.408},
+   story:"Imagine an economy with DRC's rough numbers: wage share 40% of GDP, employment 96%, private debt 0.05 years of GDP, trend growth 3.5% a year. It starts settled, so the lines are flat until you shock it. Owners pay out about 57% of profit as dividends and plow back the rest. I wonder: nearly no private credit and a very fast labor force: what is the circuit when firms hardly borrow? Try the Prices or Government layer, or raise the interest rate two points. These are rough teaching values, not estimates. The wage share for this economy is a guess; it was not in the data file." },
+);
+const US_SET = SCEN.find(x => x.name === 'Country: United States').set;
+SCEN.push(
+{ name:'K-shape 1: owners pay out more', grp:'cap', set:Object.assign({}, US_SET, { pay:0.65 }),
+  story:'Imagine the United States\' rough numbers, settled: wage share 58%, employment 96%, debt 1.5 years of GDP, owners paying out 49% of profit. Now owners pay out 65% and nothing else changes: not wages, not productivity, not the interest rate. I wonder: if jobs and growth stay normal, who loses, and how would you see it? Watch the wage share, the debt line, then the four charts at the bottom: who earns, who spends, who owns, and the owners\' share. Reinforcing push: more payout means less plowback, more borrowing, a bigger interest bill, and a smaller wage share, because interest is paid to owners, who then receive more still. Balancing pull: the interest bill cuts profit after interest, so investment, growth and hiring slow, and a tighter squeeze on wage demands follows only if jobs fall.' },
+{ name:'K-shape 2: payout up, interest up', grp:'cap', set:Object.assign({}, US_SET, { pay:0.65, r:0.07 }),
+  story:'Imagine the same higher payout, now with the central bank raising its rate from 5% to 7%. I wonder: who is hurt more by a higher interest rate, the borrowers who pay it or the owners who receive it? Compare with K-shape 1 (pin it first). Higher rates also move income from wage earners to owners, so the wage share falls faster; watch the owners\' share of income, and whether the rate rise ever pays for itself in jobs.' },
+{ name:'K-shape 3: all layers', grp:'cap', set:Object.assign({}, US_SET, { pay:0.65, r:0.07, infl:1, gov:1, open:1 }),
+  story:'Imagine the K-shape economy with every layer of the town switched on: prices, a government that spends and taxes, and trade. I wonder: does anything in the layers protect wage earners, and what does the town end up looking like when owners hold the claims and wage earners pay the interest? Watch inflation, the deficit, and the debt line; compare with K-shape 2. A caution: with government and trade on, class spending is the household budget, not national accounts (see the note under the equations).' } );
+
+
+
+const state = Object.assign({}, BASE);
+let ghost = null, ghostState = null, current = 0, custom = false;
+const $ = id => document.getElementById(id);
+const sliders = {};
+
+function buildControls(){
+  const box = $('controls');
+  GROUPS.forEach(g => {
+    let host = box;
+    if (g.fold){
+      host = document.createElement('details'); host.className = 'grp';
+      host.innerHTML = '<summary>' + g.title + '</summary>'; box.appendChild(host);
+    } else {
+      const h = document.createElement('h3'); h.textContent = g.title; box.appendChild(h);
+    }
+    g.items.forEach(it => {
+      const row = document.createElement('div'); row.className = 'row';
+      row.innerHTML = '<label><span>' + it.label + '</span><output></output></label>' +
+        '<input type="range" min="' + it.min + '" max="' + it.max + '" step="' + it.step + '">' +
+        '<small>' + it.help + '</small>';
+      const inp = row.querySelector('input'), out = row.querySelector('output');
+      inp.addEventListener('input', () => {
+        state[it.key] = parseFloat(inp.value);
+        out.textContent = it.f(state[it.key]);
+        custom = true; markScenario(); run();
+      });
+      sliders[it.key] = { inp, out, it };
+      host.appendChild(row);
+    });
+  });
+  const b = document.createElement('div'); b.className = 'btns';
+  b.innerHTML = '<button id="pin">Pin this run</button><button id="unpin">Clear pin</button><button id="reset">Reset scenario</button>';
+  box.appendChild(b);
+  $('pin').onclick = () => { ghost = simulate(state); ghostState = Object.assign({}, state); run(); };
+  $('unpin').onclick = () => { ghost = null; ghostState = null; run(); };
+  $('reset').onclick = () => { loadScenario(current); };
+}
+
+function syncSliders(){
+  Object.keys(sliders).forEach(k => {
+    const s = sliders[k]; s.inp.value = state[k]; s.out.textContent = s.it.f(state[k]);
+  });
+}
+
+const PICKERS = [ { id:'orig',  label:'1. Original three-state model' },
+                  { id:'price', label:'2. Prices, money and government' },
+                  { id:'trade', label:'3. Trade and tariffs' },
+                  { id:'cty',   label:'4. Country presets' },
+                  { id:'cap',   label:'5. Capstone: haves and have-nots' } ];
+function grpOf(i){
+  const sc = SCEN[i];
+  if (sc.grp) return sc.grp;
+  if (sc.name.indexOf('Country: ') === 0) return 'cty';
+  return i < 5 ? 'orig' : (i < 13 ? 'price' : 'trade');
+}
+function buildScenarios(){
+  const box = $('pickers');
+  PICKERS.forEach(pk => {
+    const lab = document.createElement('label'); lab.textContent = pk.label;
+    const sel = document.createElement('select'); sel.id = 'pick_' + pk.id;
+    sel.innerHTML = '<option value="">(choose)</option>';
+    SCEN.forEach((sc, i) => {
+      if (grpOf(i) !== pk.id) return;
+      const o = document.createElement('option'); o.value = i;
+      o.textContent = pk.id === 'cty' ? sc.name.replace('Country: ', '') : ((i + 1) + '. ' + sc.name); sel.appendChild(o);
+    });
+    sel.onchange = () => { if (sel.value !== '') loadScenario(+sel.value); };
+    if (sel.options.length > 1){ lab.appendChild(sel); box.appendChild(lab); }
+  });
+}
+function markScenario(){
+  PICKERS.forEach(pk => {
+    const sel = $('pick_' + pk.id); if (!sel) return;
+    const mine = grpOf(current) === pk.id;
+    sel.value = mine ? String(current) : '';
+    sel.classList.toggle('on', mine && !custom);
+  });
+}
+function loadScenario(i){
+  current = i; custom = false;
+  Object.assign(state, BASE, SCEN[i].set);
+  syncSliders(); ghost = null; ghostState = null; markScenario();
+  document.querySelectorAll('details.grp').forEach(d => { d.open = (state.infl > 0.5 || state.gov > 0.5 || state.open > 0.5); });
+  $('story').innerHTML = '<b>' + SCEN[i].name + '</b>' + SCEN[i].story;
+  showScNote();
+  run();
+}
+
+function chart(canvas, series, o){
+  const dpr = o.dpr || window.devicePixelRatio || 1, W = o.w || canvas.clientWidth, H = o.h || canvas.clientHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  const c = canvas.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const m = { l: 48, r: 12, t: 8, b: 26 };
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  series.forEach(s => { for (let i = 0; i < s.x.length; i++){
+    x0 = Math.min(x0, s.x[i]); x1 = Math.max(x1, s.x[i]);
+    y0 = Math.min(y0, s.y[i]); y1 = Math.max(y1, s.y[i]); } });
+  if (o.ymin !== undefined) y0 = Math.min(y0, o.ymin);
+  if (y1 - y0 < 0.04){ const mid = (y1 + y0) / 2; y0 = mid - 0.04; y1 = mid + 0.04; }
+  const pad = (y1 - y0) * 0.08; y0 -= pad; y1 += pad;
+  if (x1 - x0 < 0.02){ x0 -= 0.02; x1 += 0.02; }
+  const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
+  const Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+  c.font = '11px system-ui,sans-serif'; c.fillStyle = '#6b7280'; c.strokeStyle = '#e5e7eb'; c.lineWidth = 1;
+  for (let i = 0; i <= 4; i++){
+    const v = y0 + (y1 - y0) * i / 4, yy = Y(v);
+    c.beginPath(); c.moveTo(m.l, yy); c.lineTo(W - m.r, yy); c.stroke();
+    c.textAlign = 'right'; c.fillText(o.yf(v), m.l - 6, yy + 4);
+  }
+  for (let i = 0; i <= 4; i++){
+    const v = x0 + (x1 - x0) * i / 4;
+    c.textAlign = 'center'; c.fillText(o.xf(v), X(v), H - 8);
+  }
+  series.forEach(s => {
+    c.beginPath(); c.setLineDash(s.dash || []); c.strokeStyle = s.color; c.lineWidth = s.width || 2;
+    for (let i = 0; i < s.x.length; i++){
+      const px = X(s.x[i]), py = Y(s.y[i]);
+      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.stroke(); c.setLineDash([]);
+    if (s.dot){ c.fillStyle = s.color; c.beginPath(); c.arc(X(s.x[0]), Y(s.y[0]), 4, 0, 6.2832); c.fill(); }
+  });
+}
+
+// index labels that stay short even when an index reaches millions or trillions
+function fmtIdx(n){
+  if (n < 1e4) return Math.round(n) + '';
+  const u = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'k']];
+  for (const a of u) if (n >= a[0]) return (n / a[0] >= 100 ? Math.round(n / a[0]) : (n / a[0]).toPrecision(2)) + a[1];
+  return Math.round(n) + '';
+}
+function stat(label, value){ return '<div class="stat"><span>' + label + '</span><b>' + value + '</b></div>'; }
+function extreme(arr, t, fn){ let b = 0; for (let i = 1; i < arr.length; i++) if (fn(arr[i], arr[b])) b = i; return { v: arr[b], t: t[b] }; }
+
+function run(){
+  const r = simulate(state);
+  const g = ghost;
+  const mk = (key, color) => {
+    const s = [{ x: r.t, y: r[key], color: color, width: 2.2 }];
+    if (g) s.unshift({ x: g.t, y: g[key], color: '#9ca3af', dash: [5, 4], width: 1.6 });
+    return s;
+  };
+  const tf = v => Math.round(v) + '';
+  chart($('c_w'), mk('w', '#2563eb'), { yf: pct, xf: tf });
+  chart($('c_l'), mk('l', '#059669'), { yf: pct, xf: tf, ymin: 0.6 });
+  chart($('c_d'), mk('d', '#dc2626'), { yf: num2, xf: tf, ymin: 0 });
+  const ph = [{ x: r.w, y: r.l, color: '#92400e', width: 1.8, dot: true }];
+  if (g) ph.unshift({ x: g.w, y: g.l, color: '#9ca3af', dash: [5, 4], width: 1.4 });
+  chart($('c_p'), ph, { yf: pct, xf: pct });
+  const grs = [{ x: r.t, y: r.g, color: '#0369a1', width: 2.2 }];
+  if (state.infl > 0.5) grs.push({ x: r.t, y: r.gn, color: '#0369a1', dash: [2, 3], width: 1.6 });
+  if (g) grs.unshift({ x: g.t, y: g.g, color: '#9ca3af', dash: [5, 4], width: 1.6 });
+  chart($('c_gr'), grs, { yf: pct, xf: tf });
+  const ys = [{ x: r.t, y: r.Y, color: '#0369a1', width: 2.2 }];
+  if (g) ys.unshift({ x: g.t, y: g.Y, color: '#9ca3af', dash: [5, 4], width: 1.6 });
+  chart($('c_gy'), ys, { yf: v => fmtIdx(Math.max(v, 0)), xf: tf, ymin: 100 });
+  const lo = extreme(r.l, r.t, (a, b) => a < b), wl = extreme(r.w, r.t, (a, b) => a < b),
+        dh = extreme(r.d, r.t, (a, b) => a > b), n = r.t.length - 1;
+  const on = state.infl > 0.5 || state.gov > 0.5 || state.open > 0.5;
+  $('policyCharts').style.display = on ? '' : 'none';
+  $('tradeCharts').style.display = state.open > 0.5 ? '' : 'none';
+  let extra = '';
+  if (on){
+    const gs = (key, color, dash, width) => ({ x: r.t, y: r[key], color: color, dash: dash, width: width || 2 });
+    const pser = [gs('pi', '#be185d', null, 2.2), gs('pe', '#be185d', [2, 3], 1.6)];
+    if (g) pser.unshift({ x: g.t, y: g.pi, color: '#9ca3af', dash: [5, 4], width: 1.6 });
+    chart($('c_i'), pser, { yf: pct, xf: tf, ymin: 0 });
+    const lg10 = a => a.map(v => Math.log10(v / 100));
+    const pls = [{ x: r.t, y: lg10(r.P), color: '#be185d', width: 2.2 }];
+    if (g) pls.unshift({ x: g.t, y: lg10(g.P), color: '#9ca3af', dash: [5, 4], width: 1.6 });
+    chart($('c_pl'), pls, { yf: v => fmtIdx(100 * Math.pow(10, Math.max(v, 0))), xf: tf, ymin: 0 });
+    chart($('c_g'), [gs('G', '#7c3aed'), gs('Tx', '#0891b2'), gs('f', '#111827', null, 2.4)], { yf: pct, xf: tf, ymin: 0 });
+    chart($('c_n'), [gs('R', '#d97706'), gs('B', '#2563eb'), gs('N', '#111827', [6, 3], 1.6)], { yf: pct, xf: tf, ymin: 0 });
+    if (state.infl > 0.5){
+      const pm = extreme(r.pi, r.t, (a, b) => a > b);
+      extra += stat('Peak inflation', pct0(pm.v) + ' <small>(year ' + pm.t.toFixed(1) + ')</small>') + stat('Inflation at the end', pct(r.pi[n]));
+    }
+    if (state.open > 0.5){
+      const gt = (key, color, dash, width) => ({ x: r.t, y: r[key], color: color, dash: dash, width: width || 2 });
+      chart($('c_x'), [gt('X', '#0891b2'), gt('M', '#d97706'), gt('nx', '#111827', null, 2.4)], { yf: pct, xf: tf, ymin: 0 });
+      const fs = [gt('F', '#7c3aed', null, 2.2)];
+      if (g) fs.unshift({ x: g.t, y: g.F, color: '#9ca3af', dash: [5, 4], width: 1.6 });
+      chart($('c_f'), fs, { yf: pct, xf: tf, ymin: 0 });
+      chart($('c_e'), [gt('e', '#0f766e', null, 2.2)], { yf: num2, xf: tf, ymin: 1 });
+      chart($('c_t'), [gt('tf', '#b91c1c', null, 2.2)], { yf: pct, xf: tf, ymin: 0 });
+      extra += stat('Trade balance at the end', pct(r.nx[n]) + ' <small>of sales</small>') + stat('Net foreign debt at the end', pct(r.F[n])) + stat('Currency value at the end', num2(r.e[n]) + ' <small>(1 = today)</small>');
+    }
+    if (state.gov > 0.5) extra += stat('Government money held by banks, end', pct(r.N[n]) + ' <small>of a year\'s sales</small>') + stat('Deficit at the end', pct(r.f[n]));
+  }
+  { const cs = (key, color, dash, width) => ({ x: r.t, y: r[key], color: color, dash: dash, width: width || 2.2 });
+    const gh = (key, color) => g ? [{ x: g.t, y: g[key], color: '#9ca3af', dash: [5, 4], width: 1.4 }] : [];
+    chart($('c_yc'), gh('Yw').concat([cs('Yw', '#2563eb'), cs('Yo', '#b45309')]), { yf: pct, xf: tf, ymin: 0 });
+    chart($('c_cc'), gh('Cw').concat([cs('Cw', '#2563eb'), cs('Co', '#b45309')]), { yf: pct, xf: tf, ymin: 0 });
+    chart($('c_wc'), gh('Ww').concat([cs('Ww', '#2563eb'), cs('Wo', '#b45309')]), { yf: num2, xf: tf, ymin: 0 });
+    chart($('c_sc'), [cs('sInc', '#b45309'), cs('sCon', '#7c3aed'), cs('sWea', '#111827', [6, 3], 1.8)], { yf: pct0, xf: tf, ymin: 0, ymax: 1 });
+    extra += stat('Owners at the end: income / spending / wealth', pct0(r.sInc[n]) + ' / ' + pct0(r.sCon[n]) + ' / ' + pct0(r.sWea[n]) + ' <small>of the town\'s total</small>'); }
+  const gm = extreme(r.g, r.t, (a, b) => a < b), gavg = r.g.reduce((a, b) => a + b, 0) / r.g.length;
+  $('stats').innerHTML =
+    stat('Real GDP growth, average', pct(gavg) + ' <small>a year</small>') +
+    stat('Lowest real growth', pct(gm.v) + ' <small>(year ' + gm.t.toFixed(1) + ')</small>') +
+    stat('Real GDP at the end', Math.round(r.Y[n]) + ' <small>(start = 100)</small>') +
+    stat('Lowest employment', pct(lo.v) + ' <small>(year ' + lo.t.toFixed(1) + ')</small>') +
+    stat('Lowest wage share', pct(wl.v) + ' <small>(year ' + wl.t.toFixed(1) + ')</small>') +
+    stat('Peak debt / GDP', num2(dh.v) + ' <small>(year ' + dh.t.toFixed(1) + ')</small>') +
+    extra + stat('Where it ends', pct(r.w[n]) + ' pay, ' + pct(r.l[n]) + ' jobs, ' + num2(r.d[n]) + ' debt');
+  synR = r; synRefresh();
+  loopRefresh(r);
+  scheduleReport();
+}
+
+
+// ---------- the loop network (draggable, no library) ----------
+const LN = {
+  bor:{x:260,y:150,w:150,h:50,t:'New borrowing',v:(r,j)=>pct(r.cr[j])},
+  plo:{x:480,y:150,w:140,h:50,t:'Plowback',v:(r,j)=>pct((1-state.pay)*Math.max(0,r.ps[j]))},
+  ps:{x:710,y:150,w:150,h:50,t:'Profit after interest',v:(r,j)=>pct(r.ps[j])},
+  inv:{x:710,y:50,w:140,h:44,t:'Investment',v:(r,j)=>pct(r.kap[j])},
+  emp:{x:940,y:150,w:140,h:50,t:'Employment',v:(r,j)=>pct(r.l[j])},
+  debt:{x:260,y:330,w:150,h:50,t:'Private debt',v:(r,j)=>num2(r.d[j])},
+  int:{x:710,y:330,w:150,h:50,t:'Interest bill',v:(r,j)=>pct(state.r*r.d[j])},
+  ws:{x:940,y:330,w:140,h:50,t:'Wage share',v:(r,j)=>pct(r.w[j])},
+  pay:{x:480,y:240,w:150,h:44,t:'Payout rate',v:()=>pct(state.pay),pay:1},
+  dil:{x:260,y:480,w:170,h:50,t:'Dilution by growth',v:(r,j)=>pct(r.d[j]*r.g[j])},
+  oi:{x:710,y:480,w:150,h:50,t:"Owners' income",v:(r,j)=>pct(r.Yo[j]),led:1},
+  ow:{x:710,y:590,w:150,h:50,t:"Owners' wealth",v:(r,j)=>num2(r.Wo[j]),led:1},
+  wi:{x:940,y:480,w:150,h:50,t:"Wage earners' income",v:(r,j)=>pct(r.Yw[j]),led:1},
+  ww:{x:940,y:590,w:150,h:50,t:"Wage earners' wealth",v:(r,j)=>num2(r.Ww[j]),led:1}
+};
+const LN0 = JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(LN).map(([k,o])=>[k,{x:o.x,y:o.y}]))));
+// [from, to, sign, loops that use the arrow]
+const LE = [
+  ['ps','plo','+',['R1']],['plo','bor','−',['R1']],['pay','plo','−',['R1']],
+  ['bor','debt','+',['R1','B1']],['debt','int','+',['R1','B1']],['int','ps','−',['R1','B1']],
+  ['ps','inv','+',['B1','B3']],['inv','bor','+',['B1']],
+  ['inv','emp','+',['B3']],['emp','ws','+',['B3']],['ws','ps','−',['B3']],
+  ['debt','dil','+',['B2']],['dil','debt','−',['B2']],
+  ['int','oi','+',[]],['oi','ow','+',[]],['ws','wi','+',[]],['wi','ww','+',[]],['debt','ow','+',[]]
+];
+const LOOPS = {
+  R1:{c:'#b3402a',t:'<b>R1, the debt snowball (reinforcing).</b> Debt up, interest bill up, profit after interest down, plowback down, borrowing up, debt up. Two minus signs, so it feeds itself. A bigger payout starts it by cutting plowback.'},
+  B1:{c:'#1f5f99',t:'<b>B1, the investment brake (balancing).</b> Profit after interest down, investment down, borrowing down, debt growth slows. One minus sign. This is why debt levels off instead of rising forever.'},
+  B2:{c:'#1f5f99',t:'<b>B2, growth dilution (balancing).</b> The bigger the debt, the more growth shrinks it relative to sales (debt times growth). It levels debt off when new borrowing equals this dilution.'},
+  B3:{c:'#1f5f99',t:'<b>B3, the wage and jobs circuit (balancing).</b> Wage share down, profit up, investment up, hiring up, employment up, wage push up, wage share back up. One minus sign. It keeps jobs healthy but chases a target that the interest bill keeps lowering.'}
+};
+let loopSel = '', loopR = null, loopBuilt = false;
+function loopClip(a,b){
+  const A=LN[a],B=LN[b],dx=B.x-A.x,dy=B.y-A.y;
+  const t=o=>Math.min(dx?(o.w/2+4)/Math.abs(dx):1e9, dy?(o.h/2+4)/Math.abs(dy):1e9);
+  const s=t(A),e=1-t(B);
+  return [A.x+dx*s,A.y+dy*s,A.x+dx*e,A.y+dy*e];
+}
+function loopDraw(){
+  const svg=$('loopSvg'); let h='<defs>';
+  [['k','#444'],['r','#b3402a'],['b','#1f5f99'],['g','#8a8a8a']].forEach(([i,c])=>{h+='<marker id="lm_'+i+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="'+c+'"/></marker>';});
+  h+='</defs>';
+  const pair={};
+  LE.forEach(([a,b])=>{ pair[a+b]=1; });
+  LE.forEach(([a,b,sg,lp],i)=>{
+    let [x1,y1,x2,y2]=loopClip(a,b);
+    const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+    if(pair[b+a]){const o=12;x1+=nx*o;x2+=nx*o;y1+=ny*o;y2+=ny*o;}
+    const led=!lp.length, on=!loopSel||lp.indexOf(loopSel)>=0;
+    const col=led?'#8a8a8a':(lp.length>1?'#444':(lp[0]==='R1'?'#b3402a':'#1f5f99'));
+    const mk=led?'g':(col==='#444'?'k':(col==='#b3402a'?'r':'b'));
+    let c2=col,m2=mk; if(loopSel&&on){c2=LOOPS[loopSel].c;m2=loopSel==='R1'?'r':'b';}
+    h+='<g opacity="'+(on?1:0.15)+'"><line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+c2+'" stroke-width="'+(on&&loopSel?3.4:2.4)+'"'+(led?' stroke-dasharray="6 5"':'')+' marker-end="url(#lm_'+m2+')"/>';
+    const mx=(x1+x2)/2+nx*14,my=(y1+y2)/2+ny*14;
+    h+='<circle cx="'+mx.toFixed(1)+'" cy="'+my.toFixed(1)+'" r="10" fill="#fff" stroke="'+c2+'" stroke-width="1.5"/><text x="'+mx.toFixed(1)+'" y="'+(my+5).toFixed(1)+'" text-anchor="middle" font-size="15" font-weight="700" fill="'+c2+'">'+sg+'</text></g>';
+  });
+  Object.keys(LN).forEach(k=>{
+    const o=LN[k]; const dim=loopSel&&!LE.some(e=>(e[0]===k||e[1]===k)&&e[3].indexOf(loopSel)>=0)&&!(loopSel==='R1'&&k==='pay');
+    let val='';
+    if(loopR){const n=loopR.t.length-1; val=o.v(loopR,0)+' → '+o.v(loopR,n);}
+    h+='<g class="lnode" data-k="'+k+'" style="cursor:grab" opacity="'+(dim?0.25:1)+'"><rect x="'+(o.x-o.w/2)+'" y="'+(o.y-o.h/2)+'" width="'+o.w+'" height="'+o.h+'" rx="8" fill="'+(o.pay?'#fff4d6':(o.led?'#eef0f2':'#fff'))+'" stroke="#222" stroke-width="1.6"/>'+
+      '<text x="'+o.x+'" y="'+(o.y-(val?2:-5))+'" text-anchor="middle" font-size="13" font-weight="600" fill="#111">'+o.t+'</text>'+
+      (val?'<text x="'+o.x+'" y="'+(o.y+15)+'" text-anchor="middle" font-size="11.5" fill="#555">'+val+'</text>':'')+'</g>';
+  });
+  svg.innerHTML=h;
+}
+function loopSelect(k){
+  loopSel=k; $('loopMsg').innerHTML=k?LOOPS[k].t:'Press a loop to light it. Drag any box to move it. The numbers under each name run from the first year to the last year of the current run.';
+  document.querySelectorAll('#loopBtns button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  loopDraw();
+}
+function loopBuild(){
+  if(loopBuilt) return; loopBuilt=true;
+  const bar=$('loopBtns');
+  [['','Show all'],['R1','R1 debt snowball'],['B1','B1 investment brake'],['B2','B2 growth dilution'],['B3','B3 wage and jobs'],['reset','Reset layout']].forEach(([k,t])=>{
+    const b=document.createElement('button'); b.textContent=t; b.dataset.k=k==='reset'?'__':k;
+    b.onclick=()=>{ if(k==='reset'){Object.keys(LN0).forEach(n=>{LN[n].x=LN0[n].x;LN[n].y=LN0[n].y;});loopDraw();} else loopSelect(k===loopSel?'':k); };
+    bar.appendChild(b);
+  });
+  const svg=$('loopSvg'); let drag=null;
+  const pt=e=>{const m=svg.getScreenCTM().inverse();const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(m);};
+  svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.lnode'); if(!g) return; const p=pt(e),o=LN[g.dataset.k]; drag={k:g.dataset.k,dx:p.x-o.x,dy:p.y-o.y}; svg.setPointerCapture(e.pointerId); e.preventDefault();});
+  svg.addEventListener('pointermove',e=>{if(!drag) return; const p=pt(e),o=LN[drag.k]; o.x=Math.max(60,Math.min(1040,p.x-drag.dx)); o.y=Math.max(30,Math.min(615,p.y-drag.dy)); loopDraw();});
+  const end=()=>{drag=null;}; svg.addEventListener('pointerup',end); svg.addEventListener('pointercancel',end);
+  loopSelect('');
+}
+function loopRefresh(r){ loopR=r; loopBuild(); loopDraw(); }
+
+// ---------- analyst's notes and printable report ----------
+const NOTE_KEY = 'cafeLab.notes', AUTH_KEY = 'cafeLab.author';
+const SYM = { alpha:'α', beta:'β', gamma:'γ', nu:'ν', k:'k', delta:'δ', r:'r',
+              lcap:'switch', hire:'h', pay:'p', cw:'cw', ws0:'ws0', kappa0:'κ₀', kappa1:'κ₁', w0:'ω(0)', l0:'λ(0)', d0:'d(0)', T:'T',
+              infl:'switch', mu:'μ', Tp:'Tp', Te:'Te', theta:'θ', gov:'switch', g0:'g₀', g1:'g₁', tau0:'τ₀', tau1:'τ₁',
+              b:'b', iR:'i_R', spread:'spread', n0:'n(0)',
+              open:'switch', tariff:'t', x0:'x₀', m0:'m₀', eps:'ε', phi:'φ', rho:'ρ', F0:'F(0)',
+              tdur:'years', tfade:'years', psi:'ψ', kE:'kE', q:'q', sigma:'σ' };
+const ITEMS = []; GROUPS.forEach(g => g.items.forEach(it => ITEMS.push(it)));
+const SCCOL = ['#2563eb', '#d97706', '#059669', '#7c3aed', '#dc2626', '#0891b2', '#be185d', '#65a30d'];
+const TF = v => Math.round(v) + '';
+let rt = null, nt = null;
+
+function store(k, v){ try { localStorage.setItem(k, v); return true; } catch (e){ return false; } }
+function recall(k){ try { return localStorage.getItem(k) || ''; } catch (e){ return ''; } }
+function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function diffs(st, ref){ return ITEMS.filter(it => Math.abs(st[it.key] - ref[it.key]) > 1e-12); }
+function changeList(st, ref, word){
+  const d = diffs(st, ref);
+  if (!d.length) return 'none';
+  return d.map(it => esc(it.label) + ' ' + it.f(st[it.key]) + ' (' + word + ' ' + it.f(ref[it.key]) + ')').join('; ');
+}
+function summarize(r){
+  const n = r.t.length - 1;
+  return { lo: extreme(r.l, r.t, (a, b) => a < b), wl: extreme(r.w, r.t, (a, b) => a < b),
+           dh: extreme(r.d, r.t, (a, b) => a > b), end: [r.w[n], r.l[n], r.d[n]],
+           gm: extreme(r.g, r.t, (a, b) => a < b), gavg: r.g.reduce((a, b) => a + b, 0) / r.g.length, Yend: r.Y[n],
+           negy: r.g.filter(v => v < 0).length * (r.t[1] - r.t[0]),
+           pm: extreme(r.pi, r.t, (a, b) => a > b), pend: r.pi[n], nend: r.N[n], fend: r.f[n], xend: r.nx[n], Fend: r.F[n], eend: r.e[n], emin: Math.min.apply(null, r.e), emax: Math.max.apply(null, r.e) };
+}
+function statLine(sm){
+  return 'Lowest employment ' + pct(sm.lo.v) + ' (year ' + sm.lo.t.toFixed(1) + '); lowest wage share ' + pct(sm.wl.v) +
+    ' (year ' + sm.wl.t.toFixed(1) + '); peak debt/GDP ' + num2(sm.dh.v) + ' (year ' + sm.dh.t.toFixed(1) +
+    '); ends at ' + pct(sm.end[0]) + ' pay, ' + pct(sm.end[1]) + ' jobs, ' + num2(sm.end[2]) + ' debt. Real GDP growth averages ' + pct(sm.gavg) +
+    ' a year, its lowest is ' + pct(sm.gm.v) + ' (year ' + sm.gm.t.toFixed(1) + ')' + (sm.negy > 0 ? ', and real GDP falls in ' + sm.negy.toFixed(1) + ' of the model years' : ', and real GDP never falls') +
+    '; real GDP ends at ' + Math.round(sm.Yend) + ' (start = 100).';
+}
+// the point where all three derivatives are zero
+function restPoint(p){
+  const g = p.gamma + p.nu;
+  if (!(g > 0)) return null;
+  const kap = p.k * (g + p.delta), pi = (kap - p.kappa0) / p.kappa1, d = (kap - (1 - p.pay) * pi) / g;
+  return { w: 1 - pi - p.r * d, l: p.beta + p.gamma / p.alpha, d: d, g: g };
+}
+function snap(series, o){
+  const cv = document.createElement('canvas');
+  chart(cv, series, Object.assign({ w: 360, h: 190, dpr: 3 }, o));
+  return cv.toDataURL('image/png');
+}
+function fig(title, src){ return '<div class="fig"><b>' + esc(title) + '</b><img alt="' + esc(title) + '" src="' + src + '"></div>'; }
+
+function buildReport(){
+  clearTimeout(rt); rt = null;
+  const notes = $('notes').value.trim(), who = $('author').value.trim();
+  const r = simulate(state), sm = summarize(r), g = ghost;
+  const nm = custom ? 'Custom settings (started from “' + SCEN[current].name + '”)' : SCEN[current].name;
+  let h = '<h1>Cafe Economy Lab: scenario report</h1><div class="meta">' +
+    (who ? 'Prepared by <b>' + esc(who) + '</b> · ' : '') + esc(new Date().toLocaleString()) + '</div>';
+
+  const qs = { s: $('q_s').value.trim(), c: $('q_c').value.trim(), q: $('q_q').value.trim(), r: $('q_r').value.trim() };
+  h += '<h2>Analyst’s notes</h2>';
+  if (qs.r) h += '<h3>Bottom line (Resolution)</h3><div class="notebox">' + esc(qs.r) + '</div>';
+  [['Situation', 's'], ['Complication', 'c'], ['Question', 'q']].forEach(a => { if (qs[a[1]]) h += '<h3>' + a[0] + '</h3><div class="notebox">' + esc(qs[a[1]]) + '</div>'; });
+  if (notes) h += '<h3>Other notes</h3><div class="notebox">' + esc(notes) + '</div>';
+  if (!qs.r && !qs.s && !qs.c && !qs.q && !notes) h += '<p class="small">No notes were entered.</p>';
+  h += ledgerHtml();
+
+  h += '<h2>The scenario in this report</h2><h3>' + esc(nm) + '</h3><p>' + (custom ? '<i>Started from this story, then settings were changed:</i> ' : '') + esc(SCEN[current].story) + '</p>' + scNoteHtml(current);
+  h += '<table><thead><tr><th>Setting</th><th>Value</th><th>Baseline</th><th>What it means</th></tr></thead><tbody>';
+  GROUPS.forEach(gr => {
+    h += '<tr><th colspan="4">' + esc(gr.title) + '</th></tr>';
+    gr.items.forEach(it => {
+      const ch = Math.abs(state[it.key] - BASE[it.key]) > 1e-12;
+      h += '<tr' + (ch ? ' class="chg"' : '') + '><td>' + esc(it.label) + ' <span class="small">(' + SYM[it.key] + ')</span></td><td>' +
+        it.f(state[it.key]) + '</td><td>' + it.f(BASE[it.key]) + '</td><td style="font-weight:400">' + esc(it.help) + '</td></tr>';
+    });
+  });
+  h += '</tbody></table><p class="small">Shaded rows differ from the baseline.</p>';
+  if (g && ghostState) h += '<p><b>Pinned comparison run</b> (gray dashed lines in the charts): ' + (diffs(ghostState, state).length ? 'its settings were ' + changeList(ghostState, state, 'now') : 'same settings as now') + '.</p>';
+
+  h += '<h2>What the model shows</h2><p>' + statLine(sm) + '</p>';
+  h += '<p>Owners (dividends and interest) at the end: ' + pct0(r.sInc[r.t.length - 1]) + ' of household income, ' + pct0(r.sCon[r.t.length - 1]) + ' of household spending and ' + pct0(r.sWea[r.t.length - 1]) + ' of financial wealth (at the start: ' + pct0(r.sInc[0]) + ', ' + pct0(r.sCon[0]) + ' and ' + pct0(r.sWea[0]) + ').</p>';
+  if (state.infl > 0.5) h += '<p>Inflation peaks at ' + pct0(sm.pm.v) + ' (year ' + sm.pm.t.toFixed(1) + ') and ends at ' + pct(sm.pend) + '.</p>';
+  if (state.gov > 0.5) h += '<p>The government deficit ends at ' + pct(sm.fend) + ' of sales, and banks hold government money (reserves plus securities) worth ' + pct(sm.nend) + ' of a year\'s sales.</p>';
+  if (state.open > 0.5) h += '<p>The trade balance ends at ' + pct(sm.xend) + ' of sales, and net foreign debt ends at ' + pct(sm.Fend) + ' of a year\'s sales. The currency value ends at ' + num2(sm.eend) + ' (range ' + num2(sm.emin) + ' to ' + num2(sm.emax) + ', 1 = today).</p>';
+  const rp = (state.infl > 0.5 || state.gov > 0.5 || state.open > 0.5) ? null : restPoint(state);
+  if (rp){
+    const ok = rp.w > 0 && rp.w < 1 && rp.l > 0 && rp.l <= 1 && rp.d >= 0;
+    h += '<p>Rest point (where all three would stand still): wage share ' + pct(rp.w) + ', employment ' + pct(rp.l) + ', debt/GDP ' + num2(rp.d) +
+      ', sales growth ' + pct(rp.g) + ' a year.' + (ok ? '' : ' This point lies outside the possible range, so it is not economically meaningful for these settings.') + '</p>';
+  }
+  const mk = (key, color) => {
+    const s = [{ x: r.t, y: r[key], color: color, width: 2.2 }];
+    if (g) s.unshift({ x: g.t, y: g[key], color: '#9ca3af', dash: [5, 4], width: 1.6 });
+    return s;
+  };
+  const ph = [{ x: r.w, y: r.l, color: '#92400e', width: 1.8, dot: true }];
+  if (g) ph.unshift({ x: g.w, y: g.l, color: '#9ca3af', dash: [5, 4], width: 1.4 });
+  const grsR = [{ x: r.t, y: r.g, color: '#0369a1', width: 2.2 }];
+  if (state.infl > 0.5) grsR.push({ x: r.t, y: r.gn, color: '#0369a1', dash: [2, 3], width: 1.6 });
+  if (g) grsR.unshift({ x: g.t, y: g.g, color: '#9ca3af', dash: [5, 4], width: 1.6 });
+  const ysR = [{ x: r.t, y: r.Y, color: '#0369a1', width: 2.2 }];
+  if (g) ysR.unshift({ x: g.t, y: g.Y, color: '#9ca3af', dash: [5, 4], width: 1.6 });
+  let pf = '';
+  if (state.infl > 0.5 || state.gov > 0.5 || state.open > 0.5){
+    const one = (key, color, dash, width) => ({ x: r.t, y: r[key], color: color, dash: dash, width: width || 2 });
+    const ps = [one('pi', '#be185d', null, 2.2), one('pe', '#be185d', [2, 3], 1.6)];
+    if (g) ps.unshift({ x: g.t, y: g.pi, color: '#9ca3af', dash: [5, 4], width: 1.6 });
+    const lg10 = a => a.map(v => Math.log10(v / 100));
+    const plsR = [{ x: r.t, y: lg10(r.P), color: '#be185d', width: 2.2 }];
+    if (g) plsR.unshift({ x: g.t, y: lg10(g.P), color: '#9ca3af', dash: [5, 4], width: 1.6 });
+    pf = fig('Inflation (solid: actual; dotted: expected)', snap(ps, { yf: pct, xf: TF, ymin: 0 })) +
+      fig('Price level (index, start = 100; log scale)', snap(plsR, { yf: v => fmtIdx(100 * Math.pow(10, Math.max(v, 0))), xf: TF, ymin: 0 })) +
+      fig('Government: spending (purple), taxes (teal), deficit (black)', snap([one('G', '#7c3aed'), one('Tx', '#0891b2'), one('f', '#111827', null, 2.4)], { yf: pct, xf: TF, ymin: 0 })) +
+      fig('Government money held by banks: reserves (orange), securities (blue), total (black dashed)', snap([one('R', '#d97706'), one('B', '#2563eb'), one('N', '#111827', [6, 3], 1.6)], { yf: pct, xf: TF, ymin: 0 }));
+    if (state.open > 0.5) pf += fig('Trade: exports (teal), imports paid (orange), balance (black)', snap([one('X', '#0891b2'), one('M', '#d97706'), one('nx', '#111827', null, 2.4)], { yf: pct, xf: TF, ymin: 0 })) +
+      fig('Net foreign debt (negative = the world owes the town)', snap([one('F', '#7c3aed', null, 2.2)], { yf: pct, xf: TF, ymin: 0 })) +
+      fig('Currency value (1 = today; above 1 = stronger)', snap([one('e', '#0f766e', null, 2.2)], { yf: num2, xf: TF, ymin: 1 })) +
+      fig('Tariff in force', snap([one('tf', '#b91c1c', null, 2.2)], { yf: pct, xf: TF, ymin: 0 }));
+  }
+  h += '<div class="figs">' +
+    fig('Wage share (pay as a share of sales)', snap(mk('w', '#2563eb'), { yf: pct, xf: TF })) +
+    fig('Employment rate (share of people with jobs)', snap(mk('l', '#059669'), { yf: pct, xf: TF, ymin: 0.6 })) +
+    fig('Private debt / GDP (years of sales owed)', snap(mk('d', '#dc2626'), { yf: num2, xf: TF, ymin: 0 })) +
+    fig('Wages vs. jobs (the cycle; dot = start)', snap(ph, { yf: pct, xf: pct })) +
+    fig('Real GDP growth (dotted: nominal, when prices are on)', snap(grsR, { yf: pct, xf: TF })) +
+    fig('Real GDP (index, start = 100)', snap(ysR, { yf: v => fmtIdx(Math.max(v, 0)), xf: TF, ymin: 100 })) + pf + '</div>' + synFigHtml(r, g) +
+    '<p class="small">Horizontal axes are model years, except the last chart (horizontal: wage share; vertical: employment rate).</p>';
+
+  h += '<h2>The model</h2><p>Three quantities move together: <b>ω</b>, the wage share (wages ÷ sales); <b>λ</b>, the employment rate; and <b>d</b>, private debt ÷ sales (years of sales owed). With profit share π = 1 − ω − r·d, investment share κ(π) = max(0, κ₀ + κ₁·π) and sales growth g = κ/k − δ:</p>' +
+    '<ul class="eq"><li>dω/dt = ω · [ α(λ − β) − γ ]</li><li>dλ/dt = λ · [ g − γ − ν ] &nbsp;(capped at 100%)</li><li>dd/dt = (κ − (1 − p)·π) − d · g &nbsp;(p = share of profit paid out)</li></ul>' +
+    '<p class="small"><b>GDP.</b> Output is a fixed multiple (1/k) of capital, so real GDP grows at g = κ/k − δ; nominal GDP grows at g + π; employment grows at g − γ − ν; real GDP per person grows at g − ν. The model has no separate gap between output and capacity.</p><p class="small"><b>Credit.</b> Credit is new borrowing as a share of GDP, the first derivative of debt divided by GDP: κ − (profit after interest + net injection). The credit impulse is its rate of change, per year. Debt per GDP then follows d′ = credit − d(g + π).</p><p class="small">Solved with a fourth-order Runge–Kutta method (step 0.05 years). Wages respond to employment, jobs respond to profit after interest, and debt grows when investment exceeds profit. The numbers are stylized for teaching, not calibrated to any country.</p>' +
+    '<p class="eqp"><b>Prices and policy layer</b> (switched on in scenarios 6 to 24; with all three switches off the model above is unchanged). Firms price at a markup μ over unit labor cost, closing the gap over Tp years: inflation π = max(−2%, [(1 + μ)·ω − 1] / Tp). Expected inflation adapts: dπᵉ/dt = (π − πᵉ) / Te. Wages gain a share θ of expected inflation:</p>' +
+    '<ul class="eq"><li>dω/dt = ω · [ α(λ − β) − γ + θ·πᵉ − π ]</li><li>Government: G = max(0, g₀ + g₁·(1 − λ)); taxes T = τ₀ + τ₁·max(0, π − 2%); deficit f = G − T + i_R·R + i_S·S</li><li>Investment uses profit + f; dd/dt = (κ − (1 − p)·(profit + f)) − d·(g + π), where p is the share of profit paid out</li><li>dR/dt = (1 − b)·f − shift − R·(g + π); dS/dt = b·f + shift − S·(g + π); shift = χ·(i_S − i_R)·R</li></ul>' +
+    '<p class="eqp"><b>Trade layer</b> (scenarios 14 to 24). Tariff t, import elasticity ε, import share m₀, export share x₀, retaliation ρ, imported share of capital goods φ. Import volume = (1 + t)<sup>−ε</sup>; imports paid abroad = m₀·volume; tariff revenue = t·m₀·volume (to the government); exports = x₀·(1 − ρ·t). The extra landed cost of imports, m₀·(1 + t)<sup>1−ε</sup> − m₀, is added to the wage share inside the markup rule, and capital per dollar of sales becomes k·(1 + φ·t). The trade balance less interest on net foreign debt F adds to firms\' cash flow; dF/dt = −(trade balance − interest) − F·(g + π). Currency value e (1 = today): de/dt = e·kE·(trade balance − interest + q), where q is the world\'s appetite for the town\'s money; exports are multiplied by e<sup>−σ</sup> and imports by e<sup>ε−1</sup>, so a stronger currency cuts exports and cheapens imports. The tariff stays for a set number of years, then fades; a share ψ of the extra capital cost is permanent.</p>' +
+    '<p class="small">R = bank reserves and S = securities, both as shares of a year\'s sales; b = share of each deficit sold as bonds. Banks shift reserves into securities when securities pay more than reserves. Interest on both flows back into the deficit. This is a teaching sketch of the accounting, not a calibrated model of the Treasury and the Fed.</p>';
+
+  const res = SCEN.map(sc => simulate(Object.assign({}, BASE, sc.set)));
+  h += '<h2>All scenarios</h2><p class="small">Each scenario starts from the baseline settings and changes only the settings listed. Each is simulated for ' + BASE.T + ' model years.</p>';
+  SCEN.forEach((sc, i) => {
+    h += '<div class="sc"><h3>' + (i + 1) + '. ' + esc(sc.name) + (!custom && i === current ? ' <span class="small">(the scenario reported above)</span>' : '') +
+      '</h3><p>' + esc(sc.story) + '</p><p><b>Changes from baseline:</b> ' + changeList(Object.assign({}, BASE, sc.set), BASE, 'baseline') + '.</p>' + scNoteHtml(i) + '</div>';
+  });
+  const row = (label, rr, p) => {
+    const s = summarize(rr);
+    return '<tr><td>' + label + '</td><td>' + pct(s.lo.v) + ' (yr ' + s.lo.t.toFixed(0) + ')</td><td>' + pct(s.wl.v) + ' (yr ' + s.wl.t.toFixed(0) +
+      ')</td><td>' + num2(s.dh.v) + ' (yr ' + s.dh.t.toFixed(0) + ')</td><td>' + pct(s.end[0]) + ' / ' + pct(s.end[1]) + ' / ' + num2(s.end[2]) +
+      '</td><td>' + pct(s.gavg) + ' (low ' + pct(s.gm.v) + ')' + '</td><td>' + (p.infl > 0.5 ? pct0(s.pm.v) : '—') + '</td><td>' + (p.gov > 0.5 ? pct(s.nend) : '—') + '</td><td>' + (p.open > 0.5 ? pct(s.Fend) : '—') + '</td></tr>';
+  };
+  h += '<h3>Side by side</h3><table><thead><tr><th>Scenario</th><th>Lowest employment</th><th>Lowest wage share</th><th>Peak debt / GDP</th><th>Ends at (pay / jobs / debt)</th><th>Real GDP growth: average (lowest)</th><th>Peak inflation</th><th>Gov. money held by banks, end</th><th>Net foreign debt, end</th></tr></thead><tbody>';
+  SCEN.forEach((sc, i) => { h += row((i + 1) + '. ' + esc(sc.name), res[i], Object.assign({}, BASE, sc.set)); });
+  if (custom) h += row('<b>Current custom settings</b>', r, state);
+  h += '</tbody></table>';
+  const groups = [ { title: 'Scenarios 1 to 5 (no prices, no government, no trade)', idx: [0, 1, 2, 3, 4], kind: 0 },
+                   { title: 'Scenarios 6 to 13 (prices and government)', idx: [5, 6, 7, 8, 9, 10, 11, 12], kind: 1 },
+                   { title: 'Scenarios 14 to 19 (trade and tariffs)', idx: [13, 14, 15, 16, 17, 18], kind: 2 },
+                   { title: 'Scenarios 20 to ' + NSCEN + ' (currency and tariff duration)', idx: SCEN.map((x, i) => i).filter(i => i > 18 && i < NSCEN), kind: 3 } ];
+  groups.forEach(gp => {
+    const ov = key => {
+      const s = gp.idx.map((i, j) => ({ x: res[i].t, y: res[i][key], color: SCCOL[j], width: 1.8 }));
+      if (custom) s.push({ x: r.t, y: r[key], color: '#111827', dash: [6, 3], width: 2.2 });
+      return s;
+    };
+    let leg = gp.idx.map((i, j) => '<div><span class="key" style="background:' + SCCOL[j] + '"></span>' + (i + 1) + '. ' + esc(SCEN[i].name) + '</div>').join('');
+    if (custom) leg += '<div><span class="key" style="background:#111827"></span>Current custom settings</div>';
+    h += '<h3>' + gp.title + '</h3><div class="figs">' +
+      fig('Wage share', snap(ov('w'), { yf: pct, xf: TF })) +
+      fig('Employment rate', snap(ov('l'), { yf: pct, xf: TF, ymin: 0.6 })) +
+      fig('Private debt / GDP', snap(ov('d'), { yf: num2, xf: TF, ymin: 0 })) +
+      fig('Real GDP growth', snap(ov('g'), { yf: pct, xf: TF })) +
+      (gp.kind === 1 ? fig('Inflation', snap(ov('pi'), { yf: pct, xf: TF, ymin: 0 })) + fig('Government money held by banks', snap(ov('N'), { yf: pct, xf: TF, ymin: 0 })) : '') +
+      ((gp.kind === 2 || gp.kind === 3) ? fig('Inflation', snap(ov('pi'), { yf: pct, xf: TF, ymin: 0 })) + fig('Trade balance', snap(ov('nx'), { yf: pct, xf: TF })) + fig('Net foreign debt', snap(ov('F'), { yf: pct, xf: TF, ymin: 0 })) + (gp.kind === 3 ? fig('Currency value (1 = today)', snap(ov('e'), { yf: num2, xf: TF, ymin: 1 })) : '') : '') +
+      '<div class="fig"><b>Key</b><div class="small" style="line-height:1.9">' + leg + '</div></div></div>';
+  });
+  h += '<p class="small" style="margin-top:12pt">Generated by Cafe Economy Lab (a Goodwin–Keen model of wage share, employment and private debt, with optional price, government and trade layers). Everything in this report was computed in the browser from the settings above.</p>';
+  $('report').innerHTML = h;
+}
+function scheduleReport(){ clearTimeout(rt); rt = setTimeout(buildReport, 500); }
+function printReport(){ buildReport(); setTimeout(() => window.print(), 250); }
+window.addEventListener('beforeprint', () => { if (rt) buildReport(); });
+
+const QIDS = ['q_s', 'q_c', 'q_q', 'q_r'], SCN_KEY = 'cafeLab.scnotes';
+let scn = {};
+try { scn = JSON.parse(recall(SCN_KEY) || '{}') || {}; } catch (e){ scn = {}; }
+function scNoteHtml(i){
+  const n = scn[SCEN[i].name];
+  if (!n || (!(n.p || '').trim() && !(n.o || '').trim())) return '';
+  return '<div class="notebox" style="margin-top:3pt">' + ((n.p || '').trim() ? '<b>Prediction:</b> ' + esc(n.p.trim()) : '') +
+    ((n.p || '').trim() && (n.o || '').trim() ? '\n' : '') + ((n.o || '').trim() ? '<b>Observed and surprising:</b> ' + esc(n.o.trim()) : '') + '</div>';
+}
+function showScNote(){
+  const n = scn[SCEN[current].name] || {};
+  $('sc_title').textContent = 'Your notes on scenario ' + (current + 1) + ': ' + SCEN[current].name;
+  $('sc_pred').value = n.p || ''; $('sc_obs').value = n.o || '';
+}
+function wireNotes(){
+  const n = $('notes'), a = $('author'), s = $('nsave');
+  n.value = recall(NOTE_KEY); a.value = recall(AUTH_KEY);
+  QIDS.forEach(id => { $(id).value = recall('cafeLab.' + id); });
+  if (n.value || a.value || QIDS.some(id => $(id).value)) s.textContent = 'Loaded your saved notes';
+  const save = () => {
+    let ok = store(NOTE_KEY, n.value) && store(AUTH_KEY, a.value);
+    QIDS.forEach(id => { ok = store('cafeLab.' + id, $(id).value) && ok; });
+    s.textContent = ok ? 'Saved in this browser' : 'Not saved (this browser blocks storage), but still printed in the report';
+  };
+  const later = () => { s.textContent = 'Typing…'; clearTimeout(nt); nt = setTimeout(save, 400); scheduleReport(); };
+  [n, a].concat(QIDS.map(id => $(id))).forEach(el => el.addEventListener('input', later));
+  const scSave = () => { scn[SCEN[current].name] = { p: $('sc_pred').value, o: $('sc_obs').value }; store(SCN_KEY, JSON.stringify(scn)); scheduleReport(); };
+  $('sc_pred').addEventListener('input', scSave); $('sc_obs').addEventListener('input', scSave);
+  $('printBtn').onclick = printReport; $('printTop').onclick = printReport;
+}
+
+// ---------- the plumber ledger ----------
+const LED0 = { tga: 0, dep: 100000, res: 10000, sec: 20000 };
+let led = Object.assign({}, LED0), ledPrev = null;
+const usd = v => (v < 0 ? '-$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+function ledDraw(msg){
+  const rows = [['Treasury\'s account at the Fed', 'tga'], ['Money in the town (bank deposits)', 'dep'],
+                ['Banks\' reserves (checking at the Fed)', 'res'], ['Banks\' securities (savings)', 'sec']];
+  $('ledger').innerHTML = '<table class="ledger"><tr><th>Account</th><th>Balance</th><th>Change</th></tr>' + rows.map(r => {
+    const ch = ledPrev ? led[r[1]] - ledPrev[r[1]] : 0;
+    return '<tr><td>' + r[0] + '</td><td class="n">' + usd(led[r[1]]) + '</td><td class="n ' + (ch > 0 ? 'up' : ch < 0 ? 'dn' : '') + '">' + (ch ? (ch > 0 ? '+' : '') + usd(ch) : '') + '</td></tr>';
+  }).join('') + '</table>';
+  $('ledmsg').textContent = msg || 'Press button 1 to start.';
+}
+function ledDo(k){
+  const before = Object.assign({}, led);
+  let msg;
+  if (k === 1){
+    led.res -= 1000; led.sec += 1000; led.tga += 1000;
+    msg = 'Banks swapped $1,000 of reserves for $1,000 of Treasury securities, and the Treasury\'s account went up by $1,000. Money in the town did not change: the banks just moved funds from a checking account to a savings account.';
+  } else if (k === 2){
+    if (led.tga < 1000 && !$('led_over').checked){
+      ledDraw('The Treasury\'s account only holds ' + usd(led.tga) + '. Under the rule that the Treasury auctions first, press button 1. Or tick the box to treat the Treasury and the Fed as one government.');
+      return;
+    }
+    led.tga -= 1000; led.dep += 1000; led.res += 1000;
+    msg = 'The Treasury paid the plumber. The plumber\'s bank balance rose by $1,000 and so did the banks\' reserves, because the payment settles at the Fed. This step is what puts new money into the town.';
+  } else {
+    led.dep -= 300; led.res -= 300; led.tga += 300;
+    msg = 'The plumber paid $300 of income tax. The plumber\'s bank balance and the banks\' reserves each fell by $300, and the Treasury\'s account rose by $300. This step takes money out of the town.';
+  }
+  ledPrev = before; ledDraw(msg);
+}
+$('led1').onclick = () => ledDo(1); $('led2').onclick = () => ledDo(2); $('led3').onclick = () => ledDo(3);
+$('ledr').onclick = () => { led = Object.assign({}, LED0); ledPrev = null; ledDraw(); };
+ledDraw();
+
+// ---------- scenario ledger: attend, understand, judge, decide ----------
+const LG_KEY = 'cafeLab.ledger';
+let LG = { rows: [], edges: '', unasked: '' }, lgOpen = null, lgDelTimer = null;
+try { const x = JSON.parse(recall(LG_KEY) || 'null'); if (x && Array.isArray(x.rows)) LG = Object.assign(LG, x); } catch (e){}
+const LG_FIELDS = [
+  ['sense',  'Data of sense',         'Be attentive. Data of sense: what do the numbers, series and observations show?', 'Name the series, the dates, the scenario run. Say what you saw, not what you think it means.'],
+  ['consc',  'Data of consciousness', 'Be attentive. Data of consciousness: what do we notice in ourselves and in the room?', 'Surprise, unease, an assumption we keep not examining, someone who is not at the table.'],
+  ['model',  'Model',                 'Be intelligent. The model: what pattern would explain the data?', 'Which lab scenario and settings express it? Where is the model too simple?'],
+  ['judge',  'Judgment',              'Be reasonable. The judgment: is it so?', 'Evidence for and against. What further evidence would settle it?'],
+  ['values', 'Values',                'Be responsible. The values: who is affected, and what do we owe them?', 'Name the people, not only the variables.'],
+  ['decide', 'Decision',              'Be responsible. The decision: what do we do, and who owns it?', 'The decision or rule that follows if this state arrives, and who owns it.'],
+  ['trip',   'Watch for it',          'Watch for it: the observable signal that this state is arriving', 'A number, an event or a conversation we would notice.'],
+  ['retire', 'Retire it if',          'Retire it if: what would make us drop this state from the menu?', 'The evidence or event that would take it off.']
+];
+function lgNew(name, scen){
+  const r = { name: name || '', scen: scen === undefined ? -1 : scen, owner: '', round: '', plaus: '', dissent: false };
+  LG_FIELDS.forEach(f => { r[f[0]] = ''; });
+  return r;
+}
+function lgSave(){
+  const ok = store(LG_KEY, JSON.stringify(LG));
+  $('lgmsg').textContent = ok ? 'Saved in this browser' : 'Not saved (this browser blocks storage), but still printed in the report';
+  scheduleReport();
+}
+function lgRender(){
+  $('lgRows').innerHTML = LG.rows.map((r, i) => {
+    const open = lgOpen === null ? LG.rows.length <= 3 : lgOpen === i;
+    const opts = '<option value="-1">(none)</option>' + SCEN.map((sc, j) => '<option value="' + j + '"' + (r.scen === j ? ' selected' : '') + '>' + (j + 1) + '. ' + esc(sc.name) + '</option>').join('');
+    return '<details class="lgrow"' + (open ? ' open' : '') + '><summary><b data-sum="' + i + '">' + esc(r.name || '(unnamed state)') + '</b></summary>' +
+      '<div class="lghead">' +
+      '<label>State (a short name)<input type="text" data-i="' + i + '" data-k="name" value="' + esc(r.name) + '"></label>' +
+      '<label>Linked lab scenario<select data-i="' + i + '" data-k="scen">' + opts + '</select></label>' +
+      '<label>Owner or source (who holds this view)<input type="text" data-i="' + i + '" data-k="owner" value="' + esc(r.owner) + '"></label>' +
+      '<label>Round<input type="text" data-i="' + i + '" data-k="round" placeholder="e.g. Round 2, 18 Nov" value="' + esc(r.round) + '"></label>' +
+      '<label>Plausibility this round, 0 to 10 (a judgment, not a probability)<input type="number" min="0" max="10" step="1" data-i="' + i + '" data-k="plaus" value="' + esc(r.plaus) + '"></label>' +
+      '<label class="chk"><input type="checkbox" data-i="' + i + '" data-k="dissent"' + (r.dissent ? ' checked' : '') + '> Minority view: keep it on the menu</label>' +
+      '</div>' +
+      LG_FIELDS.map(f => '<label class="lab" for="lg_' + i + '_' + f[0] + '">' + esc(f[2]) + '</label><textarea id="lg_' + i + '_' + f[0] + '" data-i="' + i + '" data-k="' + f[0] + '" spellcheck="true" placeholder="' + esc(f[3]) + '">' + esc(r[f[0]]) + '</textarea>').join('') +
+      '<div class="lgbtns"><button type="button" class="lgb lgopen" data-i="' + i + '">Open linked scenario in the lab</button><button type="button" class="lgb lgdel" data-i="' + i + '">Remove this state</button></div>' +
+      '</details>';
+  }).join('');
+}
+function lgAny(r){ return r.name.trim() || r.owner.trim() || String(r.plaus).trim() || LG_FIELDS.some(f => r[f[0]].trim()); }
+function ledgerHtml(){
+  const rows = LG.rows.filter(lgAny), ed = (LG.edges || '').trim(), un = (LG.unasked || '').trim();
+  if (!rows.length && !ed && !un) return '';
+  let h = '<h2>Scenario ledger: the states we are watching</h2><p class="small">Each state is worked through four levels: attend to the data (of sense and of consciousness), understand it in a model, judge whether it is so, and decide responsibly. The ledger also records what would take a state off the menu, and what would make us leave the menu altogether. Plausibility is a judgment made in the round named, not a probability.</p>';
+  if (rows.length){
+    h += '<table><thead><tr><th>State</th><th>Owner or source</th><th>Plausibility</th><th>Minority view</th><th>Watch for it</th><th>Retire it if</th></tr></thead><tbody>';
+    rows.forEach(r => { h += '<tr><td>' + esc(r.name || '(unnamed)') + '</td><td>' + esc(r.owner) + '</td><td>' + (String(r.plaus).trim() ? esc(r.plaus) + ' / 10' : '—') + '</td><td>' + (r.dissent ? 'Yes' : '') + '</td><td style="font-weight:400">' + esc(r.trip) + '</td><td style="font-weight:400">' + esc(r.retire) + '</td></tr>'; });
+    h += '</tbody></table>';
+    rows.forEach(r => {
+      const meta = [];
+      if (r.scen >= 0 && SCEN[r.scen]) meta.push('Lab scenario: ' + (r.scen + 1) + '. ' + esc(SCEN[r.scen].name));
+      if (r.owner.trim()) meta.push('Owner or source: ' + esc(r.owner));
+      if (r.round.trim()) meta.push(esc(r.round));
+      h += '<div class="sc"><h3>' + esc(r.name || '(unnamed state)') + (r.dissent ? ' <span class="small">(minority view, kept on the menu)</span>' : '') + '</h3>' +
+        (meta.length ? '<p class="small">' + meta.join(' · ') + '</p>' : '') +
+        LG_FIELDS.filter(f => r[f[0]].trim()).map(f => '<p style="white-space:pre-wrap"><b>' + f[1] + ':</b> ' + esc(r[f[0]].trim()) + '</p>').join('') + '</div>';
+    });
+  }
+  if (ed) h += '<h3>What would make us leave this menu altogether</h3><div class="notebox">' + esc(ed) + '</div>';
+  if (un) h += '<h3>Whom we have not asked, and what we know we do not know</h3><div class="notebox">' + esc(un) + '</div>';
+  return h;
+}
+function wireLedger(){
+  const box = $('lgBox');
+  $('lgEdges').value = LG.edges || ''; $('lgUnasked').value = LG.unasked || '';
+  $('lgEdges').addEventListener('input', e => { LG.edges = e.target.value; lgSave(); });
+  $('lgUnasked').addEventListener('input', e => { LG.unasked = e.target.value; lgSave(); });
+  const upd = e => {
+    const t = e.target, k = t.dataset.k, i = +t.dataset.i;
+    if (k === undefined || !LG.rows[i]) return;
+    if (k === 'dissent') LG.rows[i][k] = t.checked;
+    else if (k === 'scen') LG.rows[i][k] = +t.value;
+    else LG.rows[i][k] = t.value;
+    if (k === 'name'){ const b = box.querySelector('[data-sum="' + i + '"]'); if (b) b.textContent = t.value || '(unnamed state)'; }
+    lgSave();
+  };
+  $('lgRows').addEventListener('input', upd); $('lgRows').addEventListener('change', upd);
+  $('lgRows').addEventListener('click', e => {
+    const t = e.target;
+    if (t.classList.contains('lgopen')){
+      const r = LG.rows[+t.dataset.i];
+      if (r && r.scen >= 0 && SCEN[r.scen]){ loadScenario(r.scen); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      else $('lgmsg').textContent = 'Choose a linked lab scenario first';
+    }
+    if (t.classList.contains('lgdel')){
+      if (t.dataset.arm === '1'){ LG.rows.splice(+t.dataset.i, 1); lgOpen = null; lgRender(); lgSave(); return; }
+      t.dataset.arm = '1'; t.textContent = 'Click again to remove';
+      clearTimeout(lgDelTimer); lgDelTimer = setTimeout(() => { t.dataset.arm = ''; t.textContent = 'Remove this state'; }, 3000);
+    }
+  });
+  $('lgAdd').onclick = () => { LG.rows.push(lgNew()); lgOpen = LG.rows.length - 1; lgRender(); lgSave(); };
+  $('lgStart').onclick = () => {
+    ['Calm cycles', 'Financial crisis', 'Wage-price spiral'].forEach(n => {
+      const j = SCEN.findIndex(sc => sc.name.toLowerCase() === n.toLowerCase());
+      LG.rows.push(lgNew(j >= 0 ? SCEN[j].name : n, j));
+    });
+    lgOpen = null; lgRender(); lgSave();
+  };
+  lgRender();
+  if (LG.rows.length || LG.edges || LG.unasked) $('lgmsg').textContent = 'Loaded your saved ledger';
+}
+
+// ---------- synoptic matrix: diagonal series, upper loops with r, lower overlays ----------
+const SYN_VARS = [
+  { k: 'w',  name: 'Wage share',        short: 'ω',  color: '#2563eb', fm: 'p' },
+  { k: 'l',  name: 'Employment rate',   short: 'λ',  color: '#059669', fm: 'p' },
+  { k: 'd',  name: 'Private debt / GDP', short: 'd', color: '#dc2626', fm: 'n' },
+  { k: 'cr', name: 'Credit (new borrowing / GDP)', short: 'c', dn: 'Credit / GDP', color: '#ea580c', fm: 'p' },
+  { k: 'ci', name: 'Credit impulse (change in credit)', short: 'c′', dn: 'Credit impulse', color: '#4d7c0f', fm: 'p' },
+  { k: 'g',  name: 'Real GDP growth',   short: 'g',  color: '#0369a1', fm: 'p' },
+  { k: 'pi', name: 'Inflation',         short: 'π',  color: '#be185d', fm: 'p', need: 'infl' },
+  { k: 'f',  name: 'Deficit',           short: 'f',  color: '#7c3aed', fm: 'p', need: 'gov' },
+  { k: 'N',  name: 'Government money',  short: 'N',  color: '#d97706', fm: 'p', need: 'gov' },
+  { k: 'nx', name: 'Trade balance',     short: 'nx', color: '#0891b2', fm: 'p', need: 'open' },
+  { k: 'F',  name: 'Net foreign debt',  short: 'F',  color: '#a16207', fm: 'p', need: 'open' },
+  { k: 'e',  name: 'Currency value',    short: 'e',  color: '#0f766e', fm: 'n', need: 'open' }
+];
+const SYN_KEY = 'cafeLab.synsel', SYN_MAX = 6;
+let synSel = ['w', 'l', 'd'], synR = null, synAk = '';
+try { const x = JSON.parse(recall(SYN_KEY) || 'null'); if (Array.isArray(x)) synSel = x.filter(k => SYN_VARS.some(v => v.k === k)).slice(0, SYN_MAX); } catch (e){}
+function synAvail(v){ return !v.need || state[v.need] > 0.5; }
+function synVars(){ return SYN_VARS.filter(v => synSel.includes(v.k) && synAvail(v)); }
+function synFmt(v, x){ return v.fm === 'p' ? pct(x) : num2(x); }
+function pearson(a, b, i0){
+  let n = 0, sa = 0, sb = 0, i;
+  for (i = i0; i < a.length; i++){ n++; sa += a[i]; sb += b[i]; }
+  if (n < 3) return NaN;
+  const ma = sa / n, mb = sb / n; let c = 0, va = 0, vb = 0;
+  for (i = i0; i < a.length; i++){ const x = a[i] - ma, y = b[i] - mb; c += x * y; va += x * x; vb += y * y; }
+  return (va / n < 1e-12 || vb / n < 1e-12) ? NaN : c / Math.sqrt(va * vb);
+}
+function synBuild(){
+  const box = $('synVars');
+  box.innerHTML = SYN_VARS.filter(synAvail).map(v => '<label><input type="checkbox" value="' + v.k + '"' + (synSel.includes(v.k) ? ' checked' : '') + '><i class="sdot" style="background:' + v.color + '"></i><span>' + esc(v.name) + '</span></label>').join('');
+  synLimit();
+}
+function synLimit(){
+  const cnt = synVars().length;
+  $('synVars').querySelectorAll('input').forEach(i => { i.disabled = !i.checked && cnt >= SYN_MAX; });
+}
+function drawSyn(cv, o){
+  const vars = synVars(), n = vars.length, r = o.r, g = o.g, W = o.w, dpr = o.dpr || window.devicePixelRatio || 1;
+  if (n < 2){
+    const H0 = 70; cv.width = W * dpr; cv.height = H0 * dpr;
+    const c0 = cv.getContext('2d'); c0.setTransform(dpr, 0, 0, dpr, 0, 0); c0.clearRect(0, 0, W, H0);
+    c0.fillStyle = '#6b7280'; c0.font = '13px system-ui,sans-serif'; c0.textAlign = 'left';
+    c0.fillText('Tick at least two series above to draw the matrix.', 8, 36);
+    return H0;
+  }
+  const cw = W / n, ch = Math.max(112, Math.round(cw * 0.72)), H = ch * n;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const i0 = Math.max(0, r.t.findIndex(t => t >= o.from)), j0 = g ? Math.max(0, g.t.findIndex(t => t >= o.from)) : 0;
+  const rg = {};
+  vars.forEach(v => {
+    let lo = Infinity, hi = -Infinity;
+    [r, g].forEach(sr => { if (sr) for (let i = 0; i < sr[v.k].length; i++){ const y = sr[v.k][i]; if (y < lo) lo = y; if (y > hi) hi = y; } });
+    if (!(hi - lo > 1e-9)){ const m = isFinite((hi + lo) / 2) ? (hi + lo) / 2 : 0, e = Math.max(Math.abs(m) * 0.02, 0.01); lo = m - e; hi = m + e; }
+    rg[v.k] = [lo, hi];
+  });
+  const tMax = Math.max(r.t[r.t.length - 1], g ? g.t[g.t.length - 1] : 0);
+  const path = (xs, ys, X, Y, col, wd, dash, alpha) => {
+    c.save(); c.globalAlpha = alpha === undefined ? 1 : alpha; c.beginPath(); c.setLineDash(dash || []);
+    c.strokeStyle = col; c.lineWidth = wd; c.lineJoin = 'round';
+    for (let k = 0; k < xs.length; k++){ const px = X(xs[k]), py = Y(ys[k]); if (k) c.lineTo(px, py); else c.moveTo(px, py); }
+    c.stroke(); c.restore();
+  };
+  const FS = 'system-ui,sans-serif';
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++){
+    const cx = j * cw, cy = i * ch, px0 = cx + 10, px1 = cx + cw - 8, py0 = cy + 25, py1 = cy + ch - 12;
+    const vi = vars[i], vj = vars[j];
+    const TX = t => px0 + t / tMax * (px1 - px0);
+    const VY = (v, key) => py1 - (v - rg[key][0]) / (rg[key][1] - rg[key][0]) * (py1 - py0);
+    if (i === j){
+      c.fillStyle = '#f8fafc'; c.fillRect(cx, cy, cw, ch);
+    }
+    let rho = NaN, rhoG = NaN;
+    if (i < j){
+      rho = pearson(r[vi.k], r[vj.k], i0); rhoG = g ? pearson(g[vi.k], g[vj.k], j0) : NaN;
+      if (isFinite(rho)){ c.fillStyle = (rho > 0 ? 'rgba(37,99,235,' : 'rgba(220,38,38,') + (0.04 + 0.16 * Math.abs(rho)).toFixed(3) + ')'; c.fillRect(cx, cy, cw, ch); }
+    }
+    c.strokeStyle = '#e5e7eb'; c.lineWidth = 1; c.strokeRect(cx + 0.5, cy + 0.5, cw - 1, ch - 1);
+    // gray grid: each cell's plot area divided into nine equal rectangles
+    c.save(); c.strokeStyle = '#cdd2da'; c.lineWidth = 1; c.setLineDash([]);
+    c.strokeRect(px0, py0, px1 - px0, py1 - py0);
+    c.beginPath();
+    for (let q = 1; q <= 2; q++){
+      const gx = px0 + (px1 - px0) * q / 3, gy = py0 + (py1 - py0) * q / 3;
+      c.moveTo(gx, py0); c.lineTo(gx, py1); c.moveTo(px0, gy); c.lineTo(px1, gy);
+    }
+    c.stroke(); c.restore();
+    c.textBaseline = 'alphabetic';
+    if (i === j){
+      const ttl = vi.dn || vi.name;
+      c.font = 'bold 11px ' + FS; c.fillStyle = vi.color; c.textAlign = 'left'; c.fillText(ttl, cx + 10, cy + 16, cw - 20);
+      const tw = c.measureText(ttl).width, rng = synFmt(vi, rg[vi.k][0]) + ' to ' + synFmt(vi, rg[vi.k][1]);
+      c.font = '9px ' + FS; c.fillStyle = '#6b7280'; c.textAlign = 'right';
+      if (tw + c.measureText(rng).width + 24 < cw) c.fillText(rng, cx + cw - 8, cy + 16);
+      if (g) path(g.t, g[vi.k], TX, y => VY(y, vi.k), '#9ca3af', 1.4, [5, 4]);
+      path(r.t, r[vi.k], TX, y => VY(y, vi.k), vi.color, 2);
+    } else if (i < j){
+      c.font = 'bold 11px ' + FS; c.fillStyle = '#374151'; c.textAlign = 'left'; c.fillText(vj.short + ' vs ' + vi.short, cx + 10, cy + 16);
+      c.font = '10px ' + FS; c.fillStyle = '#374151'; c.textAlign = 'right';
+      let lab = 'r = ' + (isFinite(rho) ? rho.toFixed(2) : 'n/a');
+      if (g) lab += '  (pinned ' + (isFinite(rhoG) ? rhoG.toFixed(2) : 'n/a') + ')';
+      c.fillText(lab, cx + cw - 8, cy + 16, cw - 52);
+      const X = v => px0 + (v - rg[vi.k][0]) / (rg[vi.k][1] - rg[vi.k][0]) * (px1 - px0), Y = v => VY(v, vj.k);
+      if (g) path(g[vi.k], g[vj.k], X, Y, '#9ca3af', 1.3, [5, 4]);
+      path(r[vi.k], r[vj.k], X, Y, '#92400e', 1.7);
+      c.fillStyle = '#92400e'; c.beginPath(); c.arc(X(r[vi.k][0]), Y(r[vj.k][0]), 3, 0, 6.2832); c.fill();
+    } else {
+      c.font = 'bold 11px ' + FS; c.textAlign = 'left';
+      c.fillStyle = vi.color; c.fillText(vi.short, cx + 10, cy + 16);
+      let off = c.measureText(vi.short).width;
+      c.fillStyle = '#6b7280'; c.fillText(' & ', cx + 10 + off, cy + 16); off += c.measureText(' & ').width;
+      c.fillStyle = vj.color; c.fillText(vj.short, cx + 10 + off, cy + 16);
+      if (g){ path(g.t, g[vi.k], TX, y => VY(y, vi.k), vi.color, 1.2, [5, 4], 0.55); path(g.t, g[vj.k], TX, y => VY(y, vj.k), vj.color, 1.2, [5, 4], 0.55); }
+      path(r.t, r[vi.k], TX, y => VY(y, vi.k), vi.color, 1.9);
+      path(r.t, r[vj.k], TX, y => VY(y, vj.k), vj.color, 1.9);
+    }
+    if (i === n - 1 && j <= i){
+      c.font = '9px ' + FS; c.fillStyle = '#9ca3af'; c.textAlign = 'left'; c.fillText('0', px0, cy + ch - 2);
+      c.textAlign = 'right'; c.fillText(Math.round(tMax) + ' years', px1, cy + ch - 2);
+    }
+  }
+  return H;
+}
+function synRefresh(){
+  const cv = $('c_syn'), card = $('synCard');
+  if (!cv || !synR) return;
+  const ak = SYN_VARS.filter(synAvail).map(v => v.k).join();
+  if (ak !== synAk){ synAk = ak; synBuild(); } else synLimit();
+  if (!card.open) return;
+  const W = Math.max(360, Math.floor($('synWrap').clientWidth));
+  const H = drawSyn(cv, { w: W, r: synR, g: ghost, from: +$('synFrom').value });
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+}
+function synFigHtml(r, g){
+  if (synVars().length < 2) return '';
+  const cv = document.createElement('canvas');
+  drawSyn(cv, { w: 900, r: r, g: g, from: +$('synFrom').value, dpr: 2 });
+  const src = cv.toDataURL('image/png');
+  const from = +$('synFrom').value;
+  return '<div class="figs" style="grid-template-columns:1fr"><div class="fig"><b>Synoptic matrix (' + esc(synVars().map(v => v.name).join(', ')) + '). Diagonal: each series over time. Upper triangle: loops with the raw Pearson correlation r' + (from ? ' (years ' + from + ' to the end)' : ' (whole run)') + '. Lower triangle: overlays, each series rescaled 0 to 1. Gray grid: nine equal rectangles per cell.' + (g ? ' Dashed: the pinned run.' : '') + '</b><img alt="Synoptic matrix" src="' + src + '"></div></div>';
+}
+function wireSyn(){
+  $('synVars').addEventListener('change', e => {
+    const k = e.target.value;
+    if (e.target.checked){ if (!synSel.includes(k)) synSel.push(k); } else synSel = synSel.filter(x => x !== k);
+    store(SYN_KEY, JSON.stringify(synSel)); synLimit(); synRefresh(); scheduleReport();
+  });
+  $('synFrom').addEventListener('change', () => { synRefresh(); scheduleReport(); });
+  $('synCard').addEventListener('toggle', synRefresh);
+  synBuild();
+}
+
+wireNotes();
+wireLedger();
+wireSyn();
+buildControls(); buildScenarios(); loadScenario(0);
+window.addEventListener('resize', run);
+</script>
+</body>
+</html>
